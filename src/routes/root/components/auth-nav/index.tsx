@@ -9,10 +9,15 @@ export default function AuthNav() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
-  function onLogout() {
-    logout();
+  async function onLogout() {
+  try {
+    await logout();
+  } catch (e) {
+    console.error(e);
+  } finally {
     navigate("/");
   }
+}
 
   return (
     <div className={styles["auth-nav"]}>
@@ -22,7 +27,7 @@ export default function AuthNav() {
             {user ? (
               <>
                 <li className={styles["auth-nav__item"]}>
-                  Bienvenido {user.name || user.email}
+                  Bienvenido {user.email}
                 </li>
                 <li className={styles["auth-nav__item"]}>
                   <Button
