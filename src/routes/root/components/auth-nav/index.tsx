@@ -10,14 +10,14 @@ export default function AuthNav() {
   const { user, logout } = useAuth();
 
   async function onLogout() {
-  try {
-    await logout();
-  } catch (e) {
-    console.error(e);
-  } finally {
-    navigate("/");
+    try {
+      await logout();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      navigate("/");
+    }
   }
-}
 
   return (
     <div className={styles["auth-nav"]}>
