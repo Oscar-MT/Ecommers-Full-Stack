@@ -10,8 +10,7 @@ interface SelectOption {
   label: string;
 }
 
-interface SelectFieldProps
-  extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   options: SelectOption[];
   placeholder?: string;

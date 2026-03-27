@@ -41,12 +41,14 @@ FullStock es una tienda online para desarrolladores web, construida con **React*
 ## Instalación
 
 1. **Clona el repositorio:**
+
    ```sh
    git clone <url-del-repo>
    cd <nombre-del-repo>
    ```
 
 2. **Instala dependencias:**
+
    ```sh
    npm install
    ```
