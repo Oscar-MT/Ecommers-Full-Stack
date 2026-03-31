@@ -14,13 +14,15 @@ export async function getCurrentUser(): Promise<User | null> {
       return null;
     }
 
-    const data = await response.json();
+    const { data, error } = await response.json();
 
-    if (!data) {
-      throw new Error(data.error);
+    if (!response.ok) {
+      if (error) {
+        throw new Error(error);
+      }
     }
 
-    return data.data as User;
+    return data as User;
   } catch (error) {
     console.error("Error fetching current user:", error);
     return null;
@@ -37,15 +39,15 @@ export async function login(email: string, password: string): Promise<User> {
     body: JSON.stringify({ email, password }),
   });
 
-  const data = await response.json();
+  const { data, error } = await response.json();
 
   if (!response.ok) {
-    if (data.error) {
-      throw new Error(data.error);
+    if (error) {
+      throw new Error(error);
     }
   }
 
-  const user: User = data.data;
+  const user: User = data;
   return user;
 }
 
@@ -59,15 +61,15 @@ export async function signup(email: string, password: string): Promise<User> {
     body: JSON.stringify({ email, password, confirmPassword: password }),
   });
 
-  const data = await response.json();
+  const { data, error } = await response.json();
 
   if (!response.ok) {
-    if (data.error) {
-      throw new Error(data.error);
+    if (error) {
+      throw new Error(error);
     }
   }
 
-  const user: User = data.user;
+  const user: User = data;
   return user;
 }
 
