@@ -165,13 +165,13 @@ export default function Checkout() {
                 />
                 <InputField
                   label="Provincia/Estado"
-                  name="region"
+                  name="state"
                   required
                   autoComplete="address-level1"
                 />
                 <InputField
                   label="Código Postal"
-                  name="zip"
+                  name="postalCode"
                   required
                   autoComplete="postal-code"
                 />
