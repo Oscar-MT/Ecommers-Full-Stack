@@ -6,22 +6,20 @@ FullStock es una tienda online para desarrolladores web, construida con **React*
 
 Actualmente la aplicación tiene un enfoque **híbrido**:
 
-- **Autenticación y carrito** consumen un backend real mediante `fetch`.
-- **Órdenes y usuarios invitados** todavía se resuelven con datos simulados en memoria y `localStorage`.
+- **Autenticación, carrito y órdenes** consumen un backend real mediante `fetch`.
+- **Productos, categorías y usuarios invitados** todavía se resuelven con datos simulados o `localStorage`.
 
 ---
 
 ## Estado actual de la integración
 
-La rama `feat/migrate-cart-service` migró el carrito desde una implementación local hacia una integración con API. Como resultado:
-
 - [`src/services/cart.service.ts`](src/services/cart.service.ts) ahora consulta endpoints reales en `http://localhost:3000/api/cart`.
 - [`src/services/auth.service.ts`](src/services/auth.service.ts) también usa endpoints reales para login, registro, sesión actual y logout.
+- [`src/services/order.service.ts`](src/services/order.service.ts) crea y lista órdenes reales a través de `http://localhost:3000/api/orders`.
 - Las peticiones autenticadas envían cookies de sesión con `credentials: "include"`.
 - [`src/providers/cart-provider.tsx`](src/providers/cart-provider.tsx) obtiene el carrito del usuario autenticado y sincroniza cambios contra el backend.
-- [`src/services/order.service.ts`](src/services/order.service.ts) sigue simulando la creación de órdenes.
 
-> **Importante:** para que login, registro y carrito funcionen correctamente, el backend debe estar disponible en `http://localhost:3000`.
+> **Importante:** para que login, registro, carrito y checkout funcionen correctamente, el backend debe estar disponible en `http://localhost:3000`.
 
 ---
 
@@ -95,8 +93,8 @@ La rama `feat/migrate-cart-service` migró el carrito desde una implementación 
 - **Autenticación:** [`src/services/auth.service.ts`](src/services/auth.service.ts) consume `/api/me`, `/api/login`, `/api/register` y `/api/logout`.
 - **Carrito:** [`src/services/cart.service.ts`](src/services/cart.service.ts) consume `/api/cart`, `/api/cart/items/:productId` y `/api/cart/clear`.
 - **Productos y categorías:** [`src/services/product.service.ts`](src/services/product.service.ts) y [`src/services/category.service.ts`](src/services/category.service.ts) continúan usando datos mockeados.
-- **Órdenes:** [`src/services/order.service.ts`](src/services/order.service.ts) simula la creación y consulta de órdenes.
-- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) usa `localStorage` para resolver usuarios temporales en checkout.
+- **Órdenes:** [`src/services/order.service.ts`](src/services/order.service.ts) consume `POST /api/orders` y `GET /api/orders` para crear y consultar las órdenes del usuario autenticado.
+- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) mantiene una implementación basada en `localStorage`, pero ya no participa en la creación de órdenes desde checkout.
 
 ---
 
