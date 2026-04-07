@@ -1,54 +1,38 @@
+import { API_URL } from "@/constants"; 
 import { Category } from "@/models/category.model";
 
-const categories: Category[] = [
-  {
-    id: 1,
-    title: "Polos",
-    slug: "polos",
-    imgSrc: "/images/polos.jpg",
-    alt: "Hombre luciendo polo azul",
-    description:
-      "Polos exclusivos con diseños que todo desarrollador querrá lucir. Ideales para llevar el código a donde vayas.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-  {
-    id: 2,
-    title: "Tazas",
-    slug: "tazas",
-    imgSrc: "/images/tazas.jpg",
-    alt: "Tazas con diseño de código",
-    description:
-      "Tazas que combinan perfectamente con tu café matutino y tu pasión por la programación.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-  {
-    id: 3,
-    title: "Stickers",
-    slug: "stickers",
-    imgSrc: "/images/stickers.jpg",
-    alt: "Stickers de desarrollo web",
-    description:
-      "Personaliza tu espacio de trabajo con nuestros stickers únicos y muestra tu amor por el desarrollo web.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-];
+// Function that allows connection to the backend database through the endpoint and returns information through the data.
+export async function getAllCategories(): Promise<Category[]> {
+  try {
+    const response = await fetch(`${API_URL}/api/categories`,{
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    });
 
-export function getAllCategories(): Promise<Category[]> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(categories);
-    }, 500);
-  });
+    if(!response) {
+      throw new Error("Error al obtener las categorías");
+    }
+
+    const categoriesResponse = await response.json();
+
+
+    return categoriesResponse.data || []
+
+  } catch (error) {
+    console.error("Error fetching current category:", error);
+    throw error
+  }
 }
 
-export function getCategoryBySlug(slug: string): Promise<Category | null> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
+// Permite encontrar la informacion de categories de manera personalizada
+export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+      const categories = await getAllCategories()
+
       const category = categories.find((cat) => cat.slug === slug);
-      resolve(category || null);
-    }, 500);
-  });
-}
+      
+      return (category || null);
+    };
+

@@ -130,9 +130,8 @@ Actualmente la aplicación tiene un enfoque **híbrido**:
 
 ## Notas de integración
 
-- La URL base de la API está definida en [`src/constants/index.ts`](src/constants/index.ts).
-- Si el backend corre en otra dirección, debe actualizarse `API_URL`.
-- Como el proyecto está parcialmente migrado, todavía conviven flujos conectados a API con servicios simulados.
+Se realizo la conexion con el backend [`src/services`], la llamada fue realizada usando el `fetch` a las APIS.
+En el archivo category.service.ts se agrego la funcion getAllCategories que permite capturar la informacion de la base de datos y retornar una data con la informacion del backend.
 
 ---
 
