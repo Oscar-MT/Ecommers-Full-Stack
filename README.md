@@ -6,9 +6,7 @@ FullStock es una tienda online para desarrolladores web, construida con **React*
 
 Actualmente la aplicación tiene un enfoque **híbrido**:
 
-- **Autenticación, carrito y órdenes** consumen un backend real mediante `fetch`.
-- **Productos, categorías y usuarios invitados** todavía se resuelven con datos simulados o `localStorage`.
-
+- **Autenticación, carrito, ordenes, categoryy product** consumen un backend real mediante `fetch`.
 ---
 
 ## Estado actual de la integración
@@ -19,7 +17,12 @@ Actualmente la aplicación tiene un enfoque **híbrido**:
 - Las peticiones autenticadas envían cookies de sesión con `credentials: "include"`.
 - [`src/providers/cart-provider.tsx`](src/providers/cart-provider.tsx) obtiene el carrito del usuario autenticado y sincroniza cambios contra el backend.
 
-> **Importante:** para que login, registro, carrito y checkout funcionen correctamente, el backend debe estar disponible en `http://localhost:3000`.
+La rama `feat/migrate-products` migra informacion sobre los productos disponible en la base de datos, facilitando que el usuario pueda observar todos los productos disponibles en la tienda. Como resultado:
+
+- [`src/services/product.service.ts`](src/services/product.service.ts) ahora consume consulta de dos enpoints reales (`http://localhost:3000/api/products`) y (`http://localhost:3000/api/categories`)
+- [`src/services/product.service.ts`](src/services/product.service.ts) ademas de consumir los enpoints creamos dos funciones para poder usar la informacion extraida del backend para usarla en nuestro fronted `getProductsByCategoryId` permite consumir el fetch para obtener la informacion de los productos principales (polos, tazas, stickers). Luego realizamos un filter que nos dara solamente el categoryId. Mientras que la funcion `getProductById` consume su fetch para devolver solamente un producto segun el id correspondiente.
+
+> **Importante:** para que login, registro y carrito funcionen correctamente, el backend debe estar disponible en `http://localhost:3000`.
 
 ---
 
@@ -92,9 +95,9 @@ Actualmente la aplicación tiene un enfoque **híbrido**:
 
 - **Autenticación:** [`src/services/auth.service.ts`](src/services/auth.service.ts) consume `/api/me`, `/api/login`, `/api/register` y `/api/logout`.
 - **Carrito:** [`src/services/cart.service.ts`](src/services/cart.service.ts) consume `/api/cart`, `/api/cart/items/:productId` y `/api/cart/clear`.
-- **Productos y categorías:** [`src/services/product.service.ts`](src/services/product.service.ts) y [`src/services/category.service.ts`](src/services/category.service.ts) continúan usando datos mockeados.
-- **Órdenes:** [`src/services/order.service.ts`](src/services/order.service.ts) consume `POST /api/orders` y `GET /api/orders` para crear y consultar las órdenes del usuario autenticado.
-- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) mantiene una implementación basada en `localStorage`, pero ya no participa en la creación de órdenes desde checkout.
+- **Productos y categorías:** [`src/services/product.service.ts`](src/services/product.service.ts) y [`src/services/category.service.ts`](src/services/category.service.ts) product consume `/api/categories/:categoryId/products`, `/api/products/:id` y categories consume solamente `/api/categories`
+- **Órdenes:** [`src/services/order.service.ts`](src/services/order.service.ts) simula la creación y consulta de órdenes.
+- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) usa `localStorage` para resolver usuarios temporales en checkout.
 
 ---
 
