@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 
 import "./styles/index.css";
+import "./index.css";
 import { AuthProvider } from "./providers/auth-provider";
 import { CartProvider } from "./providers/cart-provider";
 import { ThemeProvider } from "./providers/theme-provider";
