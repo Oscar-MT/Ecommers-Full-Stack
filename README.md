@@ -23,6 +23,10 @@ La rama `feat/migrate-products` migra informacion sobre los productos disponible
 - [`src/services/product.service.ts`](src/services/product.service.ts) ahora consume consulta de dos enpoints reales (`http://localhost:3000/api/products`) y (`http://localhost:3000/api/categories`)
 - [`src/services/product.service.ts`](src/services/product.service.ts) ademas de consumir los enpoints creamos dos funciones para poder usar la informacion extraida del backend para usarla en nuestro fronted `getProductsByCategoryId` permite consumir el fetch para obtener la informacion de los productos principales (polos, tazas, stickers). Luego realizamos un filter que nos dara solamente el categoryId. Mientras que la funcion `getProductById` consume su fetch para devolver solamente un producto segun el id correspondiente.
 
+La rama `feat/migrate-products` migra informacion sobre los productos disponible en la base de datos, facilitando que el usuario pueda observar todos los productos disponibles en la tienda. Como resultado:
+
+- [`src/services/user.service.ts`](src/services//user.service.ts)ahora consulta a una endpoint real la cual es `http://localhost:3000/api/profile`. Esta endpoint permite a la funcion que consumira el fetch actualizar los datos del usuario (`email` y `password`)
+
 > **Importante:** para que login, registro y carrito funcionen correctamente, el backend debe estar disponible en `http://localhost:3000`.
 
 ---
@@ -98,7 +102,7 @@ La rama `feat/migrate-products` migra informacion sobre los productos disponible
 - **Carrito:** [`src/services/cart.service.ts`](src/services/cart.service.ts) consume `/api/cart`, `/api/cart/items/:productId` y `/api/cart/clear`.
 - **Productos y categorías:** [`src/services/product.service.ts`](src/services/product.service.ts) y [`src/services/category.service.ts`](src/services/category.service.ts) product consume `/api/categories/:categoryId/products`, `/api/products/:id` y categories consume solamente `/api/categories`
 - **Órdenes:** [`src/services/order.service.ts`](src/services/order.service.ts) simula la creación y consulta de órdenes.
-- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) usa `localStorage` para resolver usuarios temporales en checkout.
+- **Usuarios invitados:** [`src/services/user.service.ts`](src/services/user.service.ts) consume `http://localhost:3000/api/profile`
 
 ---
 
@@ -134,8 +138,9 @@ La rama `feat/migrate-products` migra informacion sobre los productos disponible
 
 ## Notas de integración
 
-Se realizo la conexion con el backend [`src/services`], la llamada fue realizada usando el `fetch` a las APIS.
-En el archivo category.service.ts se agrego la funcion getAllCategories que permite capturar la informacion de la base de datos y retornar una data con la informacion del backend.
+- Se realizo la conexion con el backend [`src/services`], la llamada fue realizada usando el `fetch` a las APIS.
+  En el archivo category.service.ts se agrego la funcion getAllCategories que permite capturar la informacion de la base de datos y retornar una data con la informacion del backend.
+- Se realizo una integracion con el backend [`src/services`], usando la llamada fetch al enpoint (`http://localhost:3000/api/profile`), dentro del archivo user.service.ts utilizamos solo una funcion llamada `updateUser` que permite actualizar el email y password del usuario logeado
 
 ---
 
