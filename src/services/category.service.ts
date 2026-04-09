@@ -1,38 +1,39 @@
-import { API_URL } from "@/constants"; 
+import { API_URL } from "@/constants";
 import { Category } from "@/models/category.model";
 
-// Function that allows connection to the backend database through the endpoint and returns information through the data.
+/**
+ * Fetches all categories from the backend API.
+ * @returns A promise that resolves to an array of categories.
+ */
 export async function getAllCategories(): Promise<Category[]> {
-  try {
-    const response = await fetch(`${API_URL}/api/categories`,{
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    });
+  const response = await fetch(`${API_URL}/api/categories`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
 
-    if(!response) {
-      throw new Error("Error al obtener las categorías");
-    }
-
-    const categoriesResponse = await response.json();
-
-
-    return categoriesResponse.data || []
-
-  } catch (error) {
-    console.error("Error fetching current category:", error);
-    throw error
+  if (!response.ok) {
+    throw new Error("Error al obtener las categorías");
   }
+
+  const { data: categories }: { data: Category[] } = await response.json();
+
+  return categories || [];
 }
 
-// Permite encontrar la informacion de categories de manera personalizada
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-      const categories = await getAllCategories()
+/**
+ * Fetches a category by its slug from the backend API.
+ * @param slug The slug of the category to fetch.
+ * @returns A promise that resolves to the category or null if not found.
+ */
+export async function getCategoryBySlug(
+  slug: string
+): Promise<Category | null> {
+  const categories = await getAllCategories();
 
-      const category = categories.find((cat) => cat.slug === slug);
-      
-      return (category || null);
-    };
+  const category = categories.find((cat) => cat.slug === slug);
 
+  return category || null;
+}
