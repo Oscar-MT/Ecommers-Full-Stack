@@ -7,6 +7,7 @@ FullStock es una tienda online para desarrolladores web, construida con **React*
 Actualmente la aplicación tiene un enfoque **híbrido**:
 
 - **Autenticación, carrito, ordenes, categoryy product** consumen un backend real mediante `fetch`.
+
 ---
 
 ## Estado actual de la integración
