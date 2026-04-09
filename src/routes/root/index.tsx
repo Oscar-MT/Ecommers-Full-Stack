@@ -5,7 +5,6 @@ import { Button, Container, Input, Section, Separator } from "@/components/ui";
 
 import AuthNav from "./components/auth-nav";
 import HeaderMain from "./components/header-main";
-import styles from "./styles.module.css";
 
 export default function Root() {
   const [email, setEmail] = useState("");
@@ -27,20 +26,20 @@ export default function Root() {
   };
 
   return (
-    <div className={styles.root}>
-      <header className={styles.root__header}>
+    <div className="grid min-h-screen grid-rows-[auto_1fr_auto] bg-background">
+      <header className="sticky top-0 z-50 border-b border-border bg-background">
         <AuthNav />
         <HeaderMain />
       </header>
-      <main className={styles.root__main}>
+      <main>
         <Outlet />
       </main>
-      <footer className={styles.root__footer}>
+      <footer className="border-t border-border">
         <Container>
-          <Section className={styles["root__footer-section"]}>
-            <div className={styles["root__footer-links"]}>
-              <ul className={styles["root__footer-list"]}>
-                <li className={styles["root__footer-title"]}>Tienda</li>
+          <Section className="flex flex-col gap-8 lg:flex-row">
+            <div className="flex grow flex-wrap gap-x-8 gap-y-4">
+              <ul className="flex basis-40 flex-1 flex-col gap-6 text-sm text-muted-foreground">
+                <li className="font-medium text-foreground">Tienda</li>
                 <li>
                   <Link to="/polos">Polos</Link>
                 </li>
@@ -51,8 +50,8 @@ export default function Root() {
                   <Link to="/stickers">Stickers</Link>
                 </li>
               </ul>
-              <ul className={styles["root__footer-list"]}>
-                <li className={styles["root__footer-title"]}>Compañía</li>
+              <ul className="flex basis-40 flex-1 flex-col gap-6 text-sm text-muted-foreground">
+                <li className="font-medium text-foreground">Compañía</li>
                 <li>
                   <Link to="/quienes-somos">Quienes somos</Link>
                 </li>
@@ -63,8 +62,8 @@ export default function Root() {
                   <Link to="/privacidad">Privacidad</Link>
                 </li>
               </ul>
-              <ul className={styles["root__footer-list"]}>
-                <li className={styles["root__footer-title"]}>Conecta</li>
+              <ul className="flex basis-40 flex-1 flex-col gap-6 text-sm text-muted-foreground">
+                <li className="font-medium text-foreground">Conecta</li>
                 <li>
                   <Link to="/contacto">Contáctanos</Link>
                 </li>
@@ -80,18 +79,13 @@ export default function Root() {
                 </li>
               </ul>
             </div>
-            <div className={styles["root__footer-newsletter"]}>
-              <p className={styles["root__footer-newsletter-title"]}>
-                Suscríbete a nuestro boletín
-              </p>
-              <p className={styles["root__footer-newsletter-text"]}>
+            <div className="max-w-md text-sm">
+              <p className="mb-6 font-medium">Suscríbete a nuestro boletín</p>
+              <p className="mb-2 text-muted-foreground">
                 Recibe las últimas ofertas y descuentos en tu correo
                 semanalmente.
               </p>
-              <form
-                className={styles["root__footer-form"]}
-                onSubmit={handleSubmit}
-              >
+              <form className="flex gap-2" onSubmit={handleSubmit}>
                 <Input
                   type="email"
                   aria-label="email"
@@ -113,7 +107,7 @@ export default function Root() {
             </div>
           </Section>
           <Separator orientation="horizontal" decorative={true} />
-          <small className={styles["root__footer-copyright"]}>
+          <small className="block py-6 text-center text-sm text-muted-foreground">
             Todos los derechos reservados © Full Stock
           </small>
         </Container>

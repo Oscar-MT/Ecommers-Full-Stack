@@ -4,26 +4,24 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
 
-import styles from "./styles.module.css";
-
 export default function HeaderActions() {
   const { cart } = useCart();
 
   const totalItems = cart ? cart.totals.itemCount : 0;
 
   return (
-    <div className={styles["header-actions"]}>
+    <div className="flex items-center gap-2">
       <Button
         size="xl-icon"
         variant="ghost"
         aria-label="Carrito de compras"
         asChild
-        className={styles["header-actions__cart"]}
+        className="relative"
       >
         <Link to="/cart">
           <ShoppingCart />
           {totalItems > 0 && (
-            <span className={styles["header-actions__cart-badge"]}>
+            <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary-background text-xs text-primary-foreground">
               {totalItems}
             </span>
           )}
