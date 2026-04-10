@@ -1,67 +1,24 @@
+import { API_URL } from "@/constants";
 import { User } from "@/models/user.model";
 
-export function getUsers() {
-  const users = localStorage.getItem("users");
-  return users ? (JSON.parse(users) as User[]) : [];
-}
-
-export function saveUsers(users: User[]) {
-  localStorage.setItem("users", JSON.stringify(users));
-}
-
-export function findOrCreateGuestUser(email: string): Promise<User> {
-  return new Promise((resolve) => {
-    const users = getUsers();
-    const existingUser = users.find((u) => u.email === email);
-    if (existingUser) {
-      setTimeout(() => resolve(existingUser), 1000);
-      return;
-    }
-
-    const newUser: User = {
-      id: Math.round(Math.random() * 1000000),
-      email,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    users.push(newUser);
-    setTimeout(() => resolve(newUser), 1000);
-  });
-}
-
-export function getUserByEmail(email: string): Promise<User | null> {
-  return new Promise((resolve) => {
-    const users = getUsers();
-    const user = users.find((u) => u.email === email);
-    setTimeout(() => resolve(user || null), 1000);
-  });
-}
-
-export function getUserById(id: number): Promise<User | null> {
-  return new Promise((resolve) => {
-    const users = getUsers();
-    const user = users.find((u) => u.id === id);
-    setTimeout(() => resolve(user || null), 1000);
-  });
-}
-
-export function updateUser(
-  updatedUser: Partial<User> & { id: string }
+export async function updateUser(
+  email: string,
+  password: string
 ): Promise<User> {
-  return new Promise((resolve, reject) => {
-    const users = getUsers();
-    const index = users.findIndex((u) => u.id === updatedUser.id);
-    if (index === -1) {
-      return reject(new Error("User not found"));
-    }
-    const user = { ...users[index], ...updatedUser };
-    users[index] = user;
-
-    saveUsers(users);
-
-    setTimeout(() => {
-      resolve(user);
-    }, 1000);
+  const response = await fetch(`${API_URL}/api/profile`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ email, password }),
   });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener los datos del user");
+  }
+
+  const { data } = await response.json();
+
+  return data as User;
 }
