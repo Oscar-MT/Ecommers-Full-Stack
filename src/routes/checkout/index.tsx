@@ -15,8 +15,6 @@ import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { createOrder } from "@/services/order.service";
 
-import styles from "./styles.module.css";
-
 const countryOptions = [
   { value: "AR", label: "Argentina" },
   { value: "BO", label: "Bolivia" },
@@ -71,44 +69,50 @@ export default function Checkout() {
   }
 
   return (
-    <Section className={styles.checkout}>
+    <Section className="bg-muted-background">
       <Container>
-        <div className={styles.checkout__layout}>
-          <div className={styles.checkout__summary}>
-            <h2 className={styles.checkout__summary_title}>
+        <div className="flex flex-col gap-12 max-w-2xl mx-auto lg:max-w-none lg:flex-row">
+          <div className="flex-grow">
+            <h2 className="text-[length:var(--font-size-4-5)] leading-7 font-medium mb-4">
               Resumen de la orden
             </h2>
-            <div className={styles.checkout__summary_container}>
+            <div className="border border-border rounded-xl bg-background flex flex-col">
               {cart?.items?.map((item) => (
-                <div key={item.productId} className={styles.checkout__item}>
-                  <div className={styles["checkout__item-image"]}>
+                <div
+                  key={item.productId}
+                  className="flex gap-6 p-6 border-b border-border"
+                >
+                  <div className="w-20 rounded-xl bg-muted-background">
                     <img
                       src={item.imgSrc}
                       alt={item.title}
-                      className={styles["checkout__item-image-content"]}
+                      className="w-full aspect-square object-contain"
                     />
                   </div>
-                  <div className={styles["checkout__item-details"]}>
-                    <h3 className={styles["checkout__item-title"]}>
+                  <div className="flex flex-col justify-between flex-grow">
+                    <h3 className="text-[length:var(--font-size-3-5)] leading-5">
                       {item.title}
                     </h3>
-                    <div className={styles["checkout__item-price"]}>
+                    <div className="flex gap-4 items-center self-end text-[length:var(--font-size-3-5)] leading-5 font-medium">
                       <p>{item.quantity}</p>
-                      <X className={styles["checkout__item-price-icon"]} />
+                      <X className="w-4 h-4" />
                       <p>{formatPrice(item.price)}</p>
                     </div>
                   </div>
                 </div>
               ))}
-              <div className={styles.checkout__total}>
+              <div className="flex justify-between p-6 text-base leading-6 font-medium">
                 <p>Total</p>
                 <p>{formatPrice(cart?.totals.grandTotal || 0)}</p>
               </div>
             </div>
           </div>
-          <form className={styles.checkout__form} onSubmit={handleSubmit}>
+          <form
+            className="flex-grow lg:order-[-1] lg:max-w-4xl"
+            onSubmit={handleSubmit}
+          >
             <fieldset>
-              <legend className={styles.checkout__legend}>
+              <legend className="text-lg leading-7 font-medium mb-6">
                 Información de contacto
               </legend>
               <InputField
@@ -121,12 +125,12 @@ export default function Checkout() {
                 readOnly={Boolean(user)}
               />
             </fieldset>
-            <Separator className={styles.checkout__separator} />
+            <Separator className="my-6" />
             <fieldset>
-              <legend className={styles.checkout__legend}>
+              <legend className="text-lg leading-7 font-medium mb-6">
                 Información de envío
               </legend>
-              <div className={styles["checkout__form-fields"]}>
+              <div className="flex flex-col gap-6">
                 <InputField
                   label="Nombre"
                   name="firstName"
@@ -183,11 +187,7 @@ export default function Checkout() {
                 />
               </div>
             </fieldset>
-            <Button
-              size="xl"
-              className={styles.checkout__submit}
-              disabled={loading}
-            >
+            <Button size="xl" className="w-full mt-6" disabled={loading}>
               {loading ? "Procesando..." : "Confirmar Orden"}
             </Button>
           </form>
