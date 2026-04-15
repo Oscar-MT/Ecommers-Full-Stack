@@ -53,12 +53,7 @@ export function PriceFilter({
         </div>
       </fieldset>
 
-      <Button
-        type="submit"
-        size="xl"
-        variant="secondary"
-        className="w-full"
-      >
+      <Button type="submit" size="xl" variant="secondary" className="w-full">
         Filtar Productos
       </Button>
     </form>
