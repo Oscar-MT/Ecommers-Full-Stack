@@ -4,8 +4,6 @@ import { Link, useNavigate } from "react-router";
 import { Button, Container, InputField, Section } from "@/components/ui";
 import { useAuth } from "@/contexts/auth.context";
 
-import styles from "./styles.module.css";
-
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -34,9 +32,11 @@ export default function Login() {
 
   return (
     <Section>
-      <Container className={styles.login}>
-        <h1 className={styles.login__title}>Inicia sesión en tu cuenta</h1>
-        <form onSubmit={handleSubmit} className={styles.login__form}>
+      <Container className="max-w-sm">
+        <h1 className="mb-10 text-center text-2xl font-bold leading-7">
+          Inicia sesión en tu cuenta
+        </h1>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <InputField
             label="Correo electrónico"
             name="email"
@@ -51,16 +51,18 @@ export default function Login() {
             required
             autoComplete="current-password"
           />
-          <Button size="lg" className={styles.login__submit} disabled={loading}>
+          <Button size="lg" className="w-full" disabled={loading}>
             {loading ? "Iniciando..." : "Iniciar sesión"}
           </Button>
-          {error && <p className={styles.login__error}>{error}</p>}
+          {error && (
+            <p className="mt-2 text-center text-sm leading-5 text-error">
+              {error}
+            </p>
+          )}
         </form>
-        <div className={styles.login__footer}>
-          <span className={styles.login__footer_text}>
-            ¿Aún no tienes cuenta?
-          </span>
-          <Link to="/signup" className={styles.login__footer_link}>
+        <div className="mt-10 flex justify-center gap-2 text-sm leading-6">
+          <span className="text-muted-foreground">¿Aún no tienes cuenta?</span>
+          <Link to="/signup" className="text-accent-foreground hover:underline">
             Crea una cuenta
           </Link>
         </div>
