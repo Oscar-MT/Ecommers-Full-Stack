@@ -86,6 +86,7 @@
     --accent-foreground: var(--accent-11);
     --muted-background: var(--neutral-a2);
     --muted-foreground: var(--neutral-11);
+    --error: hsl(0 84% 60%);
     --primary-background: var(--accent-9);
     --primary-foreground: var(--accent-contrast);
     --secondary-background: var(--neutral-3);

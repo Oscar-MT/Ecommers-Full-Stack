@@ -76,6 +76,8 @@ export default {
           foreground: "var(--muted-foreground)",
         },
 
+        error: "var(--error)",
+
         primary: {
           background: "var(--primary-background)",
           foreground: "var(--primary-foreground)",
