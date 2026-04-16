@@ -6,8 +6,6 @@ import { Button, Container, ContainerLoader } from "@/components/ui";
 import { Category } from "@/models/category.model";
 import { getAllCategories } from "@/services/category.service";
 
-import styles from "./styles.module.css";
-
 const features = [
   {
     Icon: Truck,
@@ -49,10 +47,12 @@ export default function Home() {
 
   return (
     <>
-      <section className={styles.hero}>
-        <Container className={styles.hero__container}>
-          <h2 className={styles.hero__title}>Nuevos productos disponibles</h2>
-          <p className={styles.hero__text}>
+      <section className="text-center text-white bg-center bg-cover bg-no-repeat bg-[linear-gradient(0deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.5)_100%),url('/images/hero.jpg')]">
+        <Container className="py-32 max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-6xl font-bold mb-4 leading-10">
+            Nuevos productos disponibles
+          </h2>
+          <p className="text-lg md:text-xl mb-7 leading-8">
             Un pequeño lote de increíbles productos acaba de llegar.
             <br />
             Agrega tus favoritos al carrito antes que se agoten.
@@ -63,31 +63,38 @@ export default function Home() {
         </Container>
       </section>
 
-      <section className={styles.categories}>
+      <section className="py-12 md:py-24">
         <Container>
-          <div className={styles.categories__header}>
-            <h2 className={styles.categories__title}>Compra por categoría</h2>
-            <p className={styles.categories__description}>
+          <div className="max-w-3xl">
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 leading-8 md:leading-10">
+              Compra por categoría
+            </h2>
+            <p className="text-muted-foreground mb-10">
               Explora nuestra selección de productos especialmente diseñados
-              para desarrolladores web.{" "}
-              <br className={styles["categories__description-break"]} />
+              para desarrolladores web. <br className="hidden md:block" />
               Encuentra lo que buscas navegando por nuestras categorías de
               polos, tazas, stickers y más.
             </p>
           </div>
-          <div className={styles.categories__grid}>
+          <div className="flex flex-col md:flex-row gap-8">
             {categories.map((category) => (
               <Link
                 to={category.title.toLowerCase()}
-                className={styles.category}
+                className="flex-1"
                 key={category.title}
               >
-                <div className={styles.category__image}>
-                  <img src={category.imgSrc} alt={category.alt} />
+                <div className="rounded-xl overflow-hidden mb-4">
+                  <img
+                    src={category.imgSrc}
+                    alt={category.alt}
+                    className="w-full aspect-[3/2] md:aspect-[4/5] object-cover"
+                  />
                 </div>
                 <div>
-                  <h3 className={styles.category__title}>{category.title}</h3>
-                  <p className={styles.category__description}>
+                  <h3 className="font-semibold mb-2 hover:underline">
+                    {category.title}
+                  </h3>
+                  <p className="text-sm leading-5 text-muted-foreground">
                     {category.description}
                   </p>
                 </div>
@@ -97,15 +104,19 @@ export default function Home() {
         </Container>
       </section>
 
-      <section className={styles.features}>
+      <section className="py-12 md:py-24 bg-muted-background text-center">
         <Container>
-          <h2 className={styles.features__title}>Nuestra Promesa de Calidad</h2>
-          <div className={styles.features__grid}>
+          <h2 className="text-2xl md:text-3xl font-bold mb-12">
+            Nuestra Promesa de Calidad
+          </h2>
+          <div className="flex flex-col sm:grid sm:grid-cols-2 md:grid-cols-4 gap-8">
             {features.map(({ Icon, title, description }) => (
-              <div key={title} className={styles.feature}>
-                <Icon className={styles.feature__icon} />
-                <h3 className={styles.feature__title}>{title}</h3>
-                <p className={styles.feature__description}>{description}</p>
+              <div key={title}>
+                <Icon className="inline-block mb-6" />
+                <h3 className="text-sm leading-5 font-medium mb-2">{title}</h3>
+                <p className="text-sm leading-5 text-muted-foreground">
+                  {description}
+                </p>
               </div>
             ))}
           </div>
