@@ -1,17 +1,15 @@
 import { clsx } from "clsx";
 import { Loader } from "lucide-react";
 
-import styles from "./styles.module.css";
-
 interface ContainerLoaderProps {
   className?: string;
 }
 
 export function ContainerLoader({ className }: ContainerLoaderProps) {
   return (
-    <div className={styles["container-loader"]}>
+    <div className="flex h-full flex-1 items-center justify-center">
       <Loader
-        className={clsx(styles["container-loader__spinner"], className)}
+        className={clsx("h-8 w-8 animate-spin", className)}
         aria-label="Loading"
       />
     </div>
