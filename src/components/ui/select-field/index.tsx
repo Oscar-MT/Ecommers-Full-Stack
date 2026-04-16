@@ -1,9 +1,8 @@
 import { clsx } from "clsx";
 import { useId } from "react";
 
-import { Option, Select } from "../select";
-import styles from "./styles.module.css";
 import { Label } from "../label";
+import { Option, Select } from "../select";
 
 interface SelectOption {
   value: string;
@@ -28,13 +27,9 @@ export function SelectField({
   const id = providedId || generatedId;
 
   return (
-    <div className={clsx(styles["basic-select-field"], className)}>
+    <div className={clsx("flex flex-col gap-2", className)}>
       <Label htmlFor={id}>{label}</Label>
-      <Select
-        id={id}
-        className={styles["basic-select-field__select"]}
-        {...props}
-      >
+      <Select id={id} {...props}>
         {placeholder && <Option value="">{placeholder}</Option>}
         {options.map((option) => (
           <Option key={option.value} value={option.value}>
