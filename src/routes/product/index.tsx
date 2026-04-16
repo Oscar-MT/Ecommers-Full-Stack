@@ -7,7 +7,6 @@ import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
 import { getProductById } from "@/services/product.service";
 
-import styles from "./styles.module.css";
 import NotFound from "../not-found";
 
 export default function Product() {
@@ -51,35 +50,35 @@ export default function Product() {
 
   return (
     <>
-      <section className={styles.product}>
-        <Container className={styles.product__container}>
-          <div className={styles.product__image}>
+      <section className="py-12">
+        <Container className="flex flex-col gap-8 md:flex-row md:items-start">
+          <div className="w-full max-w-md self-center rounded-xl bg-muted-background md:max-w-xl md:flex-1 md:self-start ">
             <img
               src={product.imgSrc}
               alt={product.title}
-              className={styles.product__image_content}
+              className="aspect-square w-full object-contain"
             />
           </div>
-          <div className={styles.product__info}>
-            <h1 className={styles.product__title}>{product.title}</h1>
-            <p className={styles.product__price}>
-              {formatPrice(product.price)}
+          <div className="flex-1">
+            <h1 className="mb-3 text-3xl font-bold">{product.title}</h1>
+            <p className="mb-6 text-3xl">{formatPrice(product.price)}</p>
+            <p className="mb-10 text-sm text-muted-foreground">
+              {product.description}
             </p>
-            <p className={styles.product__description}>{product.description}</p>
             <Button
               size="xl"
-              className={styles.product__button}
+              className="w-full md:w-80"
               onClick={handleAddToCart}
               disabled={cartLoading}
             >
               {cartLoading ? "Agregando..." : "Agregar al Carrito"}
             </Button>
-            <Separator className={styles.product__separator} />
-            <div className={styles.product__features}>
-              <h2 className={styles.product__features_title}>
+            <Separator className="my-6" />
+            <div>
+              <h2 className="mb-6 text-sm font-semibold text-accent-foreground">
                 Características
               </h2>
-              <ul className={styles.product__features_list}>
+              <ul className="list-disc pl-4 text-sm text-muted-foreground">
                 {product.features.map((feature, index) => (
                   <li key={index}>{feature}</li>
                 ))}
