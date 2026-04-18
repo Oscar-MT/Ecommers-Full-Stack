@@ -1,6 +1,9 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import * as z from "zod";
+
 
 import {
   Button,
@@ -39,34 +42,78 @@ const countryOptions = [
   { value: "VE", label: "Venezuela" },
 ];
 
+const CheckoutSchema = z.object({
+  email: z
+    .string()
+    .min(1, "El correo electrónico es requerido")
+    .email("Correo electrónico inválido"),
+  firstName: z.string().trim().nonempty("Nombre es obligatorio"),
+  lastName: z.string().trim().nonempty("Apellido es obligatorio"),
+  company: z
+    .string()
+    .trim()
+    .transform((e) => (e === "" ? undefined : e))
+    .optional(),
+  address: z.string().trim().nonempty("Dirección es obligatoria"),
+  city: z.string().trim().nonempty("Ciudad es obligatoria"),
+  country: z.string().trim().nonempty("País es obligatorio"),
+  state: z.string().trim().nonempty("Estado es obligatorio"),
+  postalCode: z
+    .string()
+    .trim()
+    .nonempty("Código postal es obligatorio")
+    .length(5, "Código postal requiere 5 dígitos"),
+  phone: z
+    .string()
+    .trim()
+    .nonempty("Número de teléfono es obligatorio")
+    .startsWith("+", "Número de teléfono debe iniciar con +")
+    .length(12, "Número de teléfono invalido"),
+});
+
+type CheckoutFormData = z.infer<typeof CheckoutSchema>;
+
 export default function Checkout() {
   const { cart, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isValid },
+    setError,
+    reset,
+  } = useForm<CheckoutFormData>({
+    resolver: zodResolver(CheckoutSchema),
+    mode: "onTouched",
+  });
 
   if (!cart || !cart.items.length) {
     navigate("/");
     return null;
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function onSubmit(data: CheckoutFormData) {
     if (!cart) return;
-
-    setLoading(true);
     try {
-      const formData = new FormData(e.currentTarget);
-
+      const formData = new FormData();
+      for (const [key, value] of Object.entries(data)) {
+        formData.append(key, value);
+      }
       const order = await createOrder(formData);
       navigate(`/order-confirmation/${order.id}`);
       clearCart();
     } catch (error) {
-      console.error("Failed to create order:", error);
-    } finally {
-      setLoading(false);
+      reset({ email: "", firstName: "", lastName: "", company: "", address: "", city: "", country: "", state: "", postalCode: "", phone: "" });
+      setError("root", {
+        message:
+          error instanceof Error ? error.message : "Failed to create order"
+      });
     }
+
   }
+
 
   return (
     <Section className="bg-muted-background">
@@ -109,7 +156,7 @@ export default function Checkout() {
           </div>
           <form
             className="flex-grow lg:order-[-1] lg:max-w-4xl"
-            onSubmit={handleSubmit}
+            onSubmit={handleSubmit(onSubmit)}
           >
             <fieldset>
               <legend className="text-lg leading-7 font-medium mb-6">
@@ -117,12 +164,12 @@ export default function Checkout() {
               </legend>
               <InputField
                 label="Correo electrónico"
-                name="email"
                 type="email"
                 required
                 autoComplete="email"
                 value={user?.email}
                 readOnly={Boolean(user)}
+                {...register("email")}
               />
             </fieldset>
             <Separator className="my-6" />
@@ -133,63 +180,77 @@ export default function Checkout() {
               <div className="flex flex-col gap-6">
                 <InputField
                   label="Nombre"
-                  name="firstName"
                   required
                   autoComplete="given-name"
+                  error={errors.firstName?.message}
+                  {...register("firstName")}
                 />
                 <InputField
                   label="Apellido"
-                  name="lastName"
                   required
                   autoComplete="family-name"
+                  error={errors.lastName?.message}
+                  {...register("lastName")}
                 />
                 <InputField
                   label="Compañia"
-                  name="company"
                   autoComplete="organization"
+                  error={errors.company?.message}
+                  {...register("company")}
                 />
                 <InputField
                   label="Dirección"
-                  name="address"
                   required
                   autoComplete="street-address"
+                  error={errors.address?.message}
+                  {...register("address")}
                 />
                 <InputField
                   label="Ciudad"
-                  name="city"
                   required
                   autoComplete="address-level2"
+                  error={errors.city?.message}
+                  {...register("city")}
                 />
                 <SelectField
                   label="País"
-                  name="country"
                   options={countryOptions}
                   placeholder="Seleccionar país"
                   required
+                  error={errors.country?.message}
+                  {...register("country")}
                 />
                 <InputField
                   label="Provincia/Estado"
-                  name="state"
                   required
                   autoComplete="address-level1"
+                  error={errors.state?.message}
+                  {...register("state")}
                 />
                 <InputField
                   label="Código Postal"
-                  name="postalCode"
                   required
                   autoComplete="postal-code"
+                  error={errors.postalCode?.message}
+                  {...register("postalCode")}
                 />
                 <InputField
                   label="Teléfono"
-                  name="phone"
                   required
                   autoComplete="tel"
+                  error={errors.phone?.message}
+                  {...register("phone")}
                 />
               </div>
             </fieldset>
-            <Button size="xl" className="w-full mt-6" disabled={loading}>
-              {loading ? "Procesando..." : "Confirmar Orden"}
+            <Button size="xl" className="w-full mt-6" disabled={!isValid || isSubmitting} >
+              {isSubmitting ? "Procesando..." : "Confirmar Orden"}
             </Button>
+            {errors.root && (
+              <p className="mt-2 text-center text-sm leading-5 text-error">
+                {errors.root.message}
+              </p>
+            )}
           </form>
         </div>
       </Container>
