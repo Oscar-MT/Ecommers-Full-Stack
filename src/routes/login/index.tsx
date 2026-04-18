@@ -59,16 +59,21 @@ export default function Login() {
             type="email"
             autoComplete="email"
             error={errors.email?.message}
-            { ...register("email") }
+            {...register("email")}
           />
           <InputField
             label="Contraseña"
             type="password"
             autoComplete="current-password"
             error={errors.password?.message}
-            { ...register("password") }
+            {...register("password")}
           />
-          <Button size="lg" className="w-full" disabled={!isValid || isSubmitting} type="submit">
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!isValid || isSubmitting}
+            type="submit"
+          >
             {isSubmitting ? "Iniciando..." : "Iniciar sesión"}
           </Button>
           {errors.root && (
