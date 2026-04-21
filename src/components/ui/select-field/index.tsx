@@ -17,15 +17,7 @@ interface SelectFieldProps extends ComponentPropsWithoutRef<"select"> {
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
   (
-    {
-      label,
-      id: providedId,
-      options,
-      placeholder,
-      className,
-      error,
-      ...props
-    },
+    { label, id: providedId, options, placeholder, className, error, ...props },
     ref
   ) => {
     const generatedId = useId();

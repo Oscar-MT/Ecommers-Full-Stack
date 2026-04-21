@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import * as z from "zod";
 
-
 import {
   Button,
   Container,
@@ -105,15 +104,24 @@ export default function Checkout() {
       navigate(`/order-confirmation/${order.id}`);
       clearCart();
     } catch (error) {
-      reset({ email: "", firstName: "", lastName: "", company: "", address: "", city: "", country: "", state: "", postalCode: "", phone: "" });
+      reset({
+        email: "",
+        firstName: "",
+        lastName: "",
+        company: "",
+        address: "",
+        city: "",
+        country: "",
+        state: "",
+        postalCode: "",
+        phone: "",
+      });
       setError("root", {
         message:
-          error instanceof Error ? error.message : "Failed to create order"
+          error instanceof Error ? error.message : "Failed to create order",
       });
     }
-
   }
-
 
   return (
     <Section className="bg-muted-background">
@@ -243,7 +251,11 @@ export default function Checkout() {
                 />
               </div>
             </fieldset>
-            <Button size="xl" className="w-full mt-6" disabled={!isValid || isSubmitting} >
+            <Button
+              size="xl"
+              className="w-full mt-6"
+              disabled={!isValid || isSubmitting}
+            >
               {isSubmitting ? "Procesando..." : "Confirmar Orden"}
             </Button>
             {errors.root && (
