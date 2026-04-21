@@ -62,8 +62,8 @@ export default function Category() {
   };
 
   const filteredProducts = products.filter((product) => {
-    const min = minPrice ? parseFloat(minPrice) : 0;
-    const max = maxPrice ? parseFloat(maxPrice) : Infinity;
+    const min = minPrice ? parseFloat(minPrice) * 100 : 0;
+    const max = maxPrice ? parseFloat(maxPrice) * 100 : Infinity;
     return product.price >= min && product.price <= max;
   });
 
