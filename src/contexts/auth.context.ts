@@ -6,7 +6,11 @@ interface AuthContextType {
   user: Omit<User, "password"> | null;
   setUser: React.Dispatch<React.SetStateAction<Omit<User, "password"> | null>>;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
+  signup: (
+    email: string,
+    password: string,
+    confirmPassword: string
+  ) => Promise<void>;
   logout: () => Promise<void>;
 }
 

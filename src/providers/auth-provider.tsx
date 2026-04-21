@@ -21,13 +21,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(user);
   };
 
-  const signup = async (email: string, password: string) => {
-    const user = await authService.signup(email, password);
+  const signup = async (
+    email: string,
+    password: string,
+    confirmPassword: string
+  ) => {
+    const user = await authService.signup(email, password, confirmPassword);
     setUser(user);
   };
 
-  const logout = () => {
-    authService.logout();
+  const logout = async () => {
+    await authService.logout();
     setUser(null);
   };
 
