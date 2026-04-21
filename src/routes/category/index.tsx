@@ -1,56 +1,19 @@
-import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
 
-import { Container, ContainerLoader } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { type Category } from "@/models/category.model";
-import { Product } from "@/models/product.model";
-import { getCategoryBySlug } from "@/services/category.service";
-import { getProductsByCategoryId } from "@/services/product.service";
 
-import NotFound from "../not-found";
 import { PriceFilter } from "./components/price-filter";
 import { ProductCard } from "./components/product-card";
-
-function isValidCategorySlug(slug: string | undefined): boolean {
-  const validSlugs = ["polos", "tazas", "stickers"];
-  return slug !== undefined && validSlugs.includes(slug);
-}
+import { loader as categoryLoader } from "./loader";
 
 export default function Category() {
-  const { category: categorySlug } = useParams<{
-    category: Category["slug"];
-  }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [category, setCategory] = useState<Category | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
 
   const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
 
-  useEffect(() => {
-    if (!isValidCategorySlug(categorySlug)) return;
-
-    async function fetchCategory() {
-      const category = await getCategoryBySlug(categorySlug!);
-      setCategory(category);
-    }
-
-    fetchCategory();
-  }, [categorySlug]);
-
-  useEffect(() => {
-    if (!category) return;
-
-    async function fetchProducts() {
-      const products = await getProductsByCategoryId(category!.id);
-      setProducts(products);
-      setLoading(false);
-    }
-
-    setLoading(true);
-    fetchProducts();
-  }, [category]);
+  const { category, products } = useLoaderData<typeof categoryLoader>();
 
   const handlePriceChange = (min: string, max: string) => {
     const params = new URLSearchParams(searchParams);
@@ -66,12 +29,6 @@ export default function Category() {
     const max = maxPrice ? parseFloat(maxPrice) : Infinity;
     return product.price >= min && product.price <= max;
   });
-
-  if (!isValidCategorySlug(categorySlug)) {
-    return <NotFound />;
-  }
-
-  if (!category || loading) return <ContainerLoader />;
 
   return (
     <>
