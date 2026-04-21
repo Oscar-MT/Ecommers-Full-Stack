@@ -51,14 +51,19 @@ export async function login(email: string, password: string): Promise<User> {
   return user;
 }
 
-export async function signup(email: string, password: string): Promise<User> {
+export async function signup(
+  email: string,
+  password: string,
+  confirmPassword: string
+): Promise<User> {
+  console.log("entro", password);
   const response = await fetch(`${API_URL}/api/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify({ email, password, confirmPassword: password }),
+    body: JSON.stringify({ email, password, confirmPassword: confirmPassword }),
   });
 
   const { data, error } = await response.json();

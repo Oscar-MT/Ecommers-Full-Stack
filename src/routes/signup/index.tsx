@@ -18,8 +18,9 @@ export default function Signup() {
       const formData = new FormData(e.currentTarget);
       const email = formData.get("email") as string;
       const password = formData.get("password") as string;
+      const confirmPassword = formData.get("confirmPassword") as string;
 
-      await signup(email, password);
+      await signup(email, password, confirmPassword);
       navigate("/");
     } catch (error) {
       setError(
@@ -50,6 +51,12 @@ export default function Signup() {
             type="password"
             required
             autoComplete="current-password"
+          />
+          <InputField
+            label="Confirmar contraseña"
+            name="confirmPassword"
+            type="password"
+            required
           />
           <Button size="lg" className="w-full" disabled={loading}>
             {loading ? "Creando..." : "Crear cuenta"}
