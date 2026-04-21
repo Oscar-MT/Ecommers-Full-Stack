@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 
 import { Truck, Return, Ribbon, Idea } from "@/components/icons";
-import { Button, Container, ContainerLoader } from "@/components/ui";
-import { Category } from "@/models/category.model";
-import { getAllCategories } from "@/services/category.service";
+import { Button, Container } from "@/components/ui";
+
+import { loader as homeLoader } from "./loader";
 
 const features = [
   {
@@ -34,16 +33,7 @@ const features = [
 ];
 
 export default function Home() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getAllCategories()
-      .then(setCategories)
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <ContainerLoader />;
+  const { categories } = useLoaderData<typeof homeLoader>();
 
   return (
     <>

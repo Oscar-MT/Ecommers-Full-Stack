@@ -1,9 +1,11 @@
 import { createBrowserRouter } from "react-router";
 
+import { ContainerLoader } from "./components/ui";
 import Cart from "./routes/cart";
 import Category from "./routes/category";
 import Checkout from "./routes/checkout";
 import Home from "./routes/home";
+import { loader as homeLoader } from "./routes/home/loader";
 import Login from "./routes/login";
 import NotFound from "./routes/not-found";
 import OrderConfirmation from "./routes/order-confirmation";
@@ -18,6 +20,8 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+        loader: homeLoader,
+        HydrateFallback: ContainerLoader,
       },
       {
         path: "/:category",
