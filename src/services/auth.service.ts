@@ -56,7 +56,6 @@ export async function signup(
   password: string,
   confirmPassword: string
 ): Promise<User> {
-  console.log("entro", password);
   const response = await fetch(`${API_URL}/api/register`, {
     method: "POST",
     headers: {
