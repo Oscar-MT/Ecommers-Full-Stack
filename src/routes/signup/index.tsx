@@ -1,33 +1,56 @@
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
+import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 import { useAuth } from "@/contexts/auth.context";
 
+const signupFormSchema = z
+  .object({
+    email: z
+      .string()
+      .min(1, "El correo electrónico es requerido")
+      .email("Correo electrónico inválido"),
+    password: z
+      .string()
+      .min(1, "La contraseña es requerida")
+      .min(6, "La contraseña debe tener al menos 6 caracteres"),
+    confirmPassword: z.string().trim().nonempty("Campo obligatorio"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  });
+
+type SignupFormData = z.infer<typeof signupFormSchema>;
+
 export default function Signup() {
   const navigate = useNavigate();
   const { signup } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isValid },
+    setError,
+    reset,
+  } = useForm<SignupFormData>({
+    resolver: zodResolver(signupFormSchema),
+    mode: "onTouched",
+  });
+
+  async function onSubmit(data: SignupFormData) {
     try {
-      const formData = new FormData(e.currentTarget);
-      const email = formData.get("email") as string;
-      const password = formData.get("password") as string;
-      const confirmPassword = formData.get("confirmPassword") as string;
+      await signup(data.email, data.password, data.confirmPassword);
 
-      await signup(email, password, confirmPassword);
       navigate("/");
     } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Error al crear la cuenta"
-      );
-    } finally {
-      setLoading(false);
+      reset({ email: "", password: "", confirmPassword: "" });
+      setError("root", {
+        message:
+          error instanceof Error ? error.message : "Error al iniciar sesion",
+      });
     }
   }
 
@@ -37,33 +60,37 @@ export default function Signup() {
         <h1 className="mb-10 text-center text-2xl leading-tight font-bold">
           Crea una cuenta
         </h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <InputField
             label="Correo electrónico"
-            name="email"
             type="email"
-            required
             autoComplete="email"
+            error={errors.email?.message}
+            {...register("email")}
           />
           <InputField
             label="Contraseña"
-            name="password"
             type="password"
-            required
             autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
           />
           <InputField
             label="Confirmar contraseña"
-            name="confirmPassword"
             type="password"
-            required
+            error={errors.confirmPassword?.message}
+            {...register("confirmPassword")}
           />
-          <Button size="lg" className="w-full" disabled={loading}>
-            {loading ? "Creando..." : "Crear cuenta"}
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!isValid || isSubmitting}
+          >
+            {isSubmitting ? "Creando..." : "Crear cuenta"}
           </Button>
-          {error && (
+          {errors.root && (
             <p className="mt-2 text-center text-sm leading-5 text-error">
-              {error}
+              {errors.root.message}
             </p>
           )}
         </form>
