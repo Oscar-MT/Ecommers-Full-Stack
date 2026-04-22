@@ -11,6 +11,7 @@ import Login from "./routes/login";
 import NotFound from "./routes/not-found";
 import OrderConfirmation from "./routes/order-confirmation";
 import Product from "./routes/product";
+import { loader as productLoader } from "./routes/product/loader";
 import Root from "./routes/root";
 import Signup from "./routes/signup";
 
@@ -34,6 +35,9 @@ const router = createBrowserRouter([
       {
         path: "/products/:id",
         element: <Product />,
+        loader: productLoader,
+        errorElement: <NotFound />,
+        HydrateFallback: ContainerLoader,
       },
       {
         path: "/cart",
