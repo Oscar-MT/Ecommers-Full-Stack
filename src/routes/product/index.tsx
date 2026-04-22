@@ -1,37 +1,16 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useLoaderData } from "react-router";
 
-import { Button, Container, ContainerLoader, Separator } from "@/components/ui";
+import { Button, Container, Separator } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
-import { getProductById } from "@/services/product.service";
 
-import NotFound from "../not-found";
+import { loader as productLoader } from "./loader";
 
 export default function Product() {
   const { loading: cartLoading, updateCartItem, cart } = useCart();
 
-  const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    if (!id) return;
-
-    async function fetchProduct() {
-      try {
-        const data = await getProductById(Number(id));
-        setProduct(data);
-      } catch (error) {
-        console.error("Error fetching product:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchProduct();
-  }, [id]);
+  const { product } = useLoaderData<typeof productLoader>();
 
   function handleAddToCart() {
     if (!product || !cart) return;
@@ -40,12 +19,6 @@ export default function Product() {
     const newQuantity = cartItem ? cartItem.quantity + 1 : 1;
 
     updateCartItem(product.id, newQuantity);
-  }
-
-  if (loading) return <ContainerLoader />;
-
-  if (!product) {
-    return <NotFound />;
   }
 
   return (
