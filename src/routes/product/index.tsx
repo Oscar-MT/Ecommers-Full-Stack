@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useLoaderData } from "react-router";
+import { useFetcher } from "react-router";
 
 import { Button, Container, Separator } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
@@ -8,18 +10,20 @@ import { type Product } from "@/models/product.model";
 import { loader as productLoader } from "./loader";
 
 export default function Product() {
-  const { loading: cartLoading, updateCartItem, cart } = useCart();
+  const { cart, setCart } = useCart();
+  const fetcher = useFetcher();
 
   const { product } = useLoaderData<typeof productLoader>();
 
-  function handleAddToCart() {
-    if (!product || !cart) return;
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data?.cart) {
+      setCart(fetcher.data.cart);
+    }
+  }, [fetcher.data, setCart, fetcher.state]);
 
-    const cartItem = cart.items.find((item) => item.productId === product.id);
-    const newQuantity = cartItem ? cartItem.quantity + 1 : 1;
-
-    updateCartItem(product.id, newQuantity);
-  }
+  const cartItem = cart?.items.find((item) => item.productId === product.id);
+  const newQuantity = (cartItem?.quantity ?? 0) + 1;
+  const isSubmitting = fetcher.state !== "idle";
 
   return (
     <>
@@ -38,14 +42,18 @@ export default function Product() {
             <p className="mb-10 text-sm text-muted-foreground">
               {product.description}
             </p>
-            <Button
-              size="xl"
-              className="w-full md:w-80"
-              onClick={handleAddToCart}
-              disabled={cartLoading}
-            >
-              {cartLoading ? "Agregando..." : "Agregar al Carrito"}
-            </Button>
+            <fetcher.Form method="post" action="/cart/update-item">
+              <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="quantity" value={newQuantity} />
+              <Button
+                type="submit"
+                size="xl"
+                className="w-full md:w-80"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Agregando..." : "Agregar al Carrito"}
+              </Button>
+            </fetcher.Form>
             <Separator className="my-6" />
             <div>
               <h2 className="mb-6 text-sm font-semibold text-accent-foreground">

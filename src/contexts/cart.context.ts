@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, Dispatch, useContext, SetStateAction } from "react";
 
 import type { Cart } from "@/models/cart.model";
 import { Product } from "@/models/product.model";
@@ -10,6 +10,7 @@ export const CartContext = createContext<{
   removeCartItem: (productId: Product["id"]) => Promise<void>;
   updateCartItem: (productId: Product["id"], quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
+  setCart: Dispatch<SetStateAction<Cart | null>>;
 } | null>(null);
 
 export const useCart = () => {

@@ -99,6 +99,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removeCartItem,
         updateCartItem,
         clearCart,
+        setCart,
       }}
     >
       {children}
