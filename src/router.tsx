@@ -17,6 +17,7 @@ import { loader as productLoader } from "./routes/product/loader";
 import Root from "./routes/root";
 import { loader as rootLoader } from "./routes/root/loader";
 import Signup from "./routes/signup";
+import { action as signupAction} from "./routes/signup/signup-action";
 
 const router = createBrowserRouter([
   {
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
       {
         path: "/signup",
         element: <Signup />,
+        action: signupAction,
       },
       {
         path: "*",
