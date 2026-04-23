@@ -1,11 +1,14 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useRouteLoaderData } from "react-router";
 
 import { Button, Container } from "@/components/ui";
 import { useAuth } from "@/contexts/auth.context";
 
+import { loader as rootLoader } from "../../loader";
+
 export default function AuthNav() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
+  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
 
   async function onLogout() {
     try {

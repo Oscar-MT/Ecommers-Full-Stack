@@ -1,10 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useActionData, useSubmit } from "react-router";
 import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
 
 const LoginFormSchema = z.object({
   email: z
@@ -20,14 +19,13 @@ const LoginFormSchema = z.object({
 type LoginFormData = z.infer<typeof LoginFormSchema>;
 
 export default function Login() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const submit = useSubmit();
+  const actionData = useActionData();
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-    setError,
     reset,
   } = useForm<LoginFormData>({
     resolver: zodResolver(LoginFormSchema),
@@ -35,16 +33,8 @@ export default function Login() {
   });
 
   async function onSubmit(data: LoginFormData) {
-    try {
-      await login(data.email, data.password);
-      navigate("/");
-    } catch (error) {
-      reset({ email: "", password: "" });
-      setError("root", {
-        message:
-          error instanceof Error ? error.message : "Error al iniciar sesión",
-      });
-    }
+    submit(data, { method: "post", action: "/login" });
+    reset({ email: "", password: "" });
   }
 
   return (
@@ -76,9 +66,9 @@ export default function Login() {
           >
             {isSubmitting ? "Iniciando..." : "Iniciar sesión"}
           </Button>
-          {errors.root && (
+          {actionData?.error && (
             <p className="mt-2 text-center text-sm leading-5 text-error">
-              {errors.root.message}
+              {actionData.error}
             </p>
           )}
         </form>
