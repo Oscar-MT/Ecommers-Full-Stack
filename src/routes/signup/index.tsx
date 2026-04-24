@@ -1,10 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useActionData, useSubmit } from "react-router";
 import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
 
 const signupFormSchema = z
   .object({
@@ -26,14 +25,13 @@ const signupFormSchema = z
 type SignupFormData = z.infer<typeof signupFormSchema>;
 
 export default function Signup() {
-  const navigate = useNavigate();
-  const { signup } = useAuth();
+  const submit = useSubmit();
+  const actionData = useActionData();
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-    setError,
     reset,
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupFormSchema),
@@ -41,17 +39,8 @@ export default function Signup() {
   });
 
   async function onSubmit(data: SignupFormData) {
-    try {
-      await signup(data.email, data.password, data.confirmPassword);
-
-      navigate("/");
-    } catch (error) {
-      reset({ email: "", password: "", confirmPassword: "" });
-      setError("root", {
-        message:
-          error instanceof Error ? error.message : "Error al iniciar sesion",
-      });
-    }
+    submit(data, { method: "POST", action: "/signup" });
+    reset({ email: "", password: "", confirmPassword: "" });
   }
 
   return (
@@ -88,9 +77,9 @@ export default function Signup() {
           >
             {isSubmitting ? "Creando..." : "Crear cuenta"}
           </Button>
-          {errors.root && (
+          {actionData?.error && (
             <p className="mt-2 text-center text-sm leading-5 text-error">
-              {errors.root.message}
+              {actionData.error}
             </p>
           )}
         </form>

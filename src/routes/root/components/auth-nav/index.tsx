@@ -1,21 +1,11 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useRouteLoaderData, Form } from "react-router";
 
 import { Button, Container } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
+
+import { loader as rootLoader } from "../../loader";
 
 export default function AuthNav() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
-  async function onLogout() {
-    try {
-      await logout();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      navigate("/");
-    }
-  }
+  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
 
   return (
     <div className="bg-black text-white text-sm font-medium">
@@ -26,13 +16,11 @@ export default function AuthNav() {
               <>
                 <li>Bienvenido {user.email}</li>
                 <li>
-                  <Button
-                    variant="ghost"
-                    className="text-white"
-                    onClick={onLogout}
-                  >
-                    Cerrar sesión
-                  </Button>
+                  <Form method="post" action="/logout">
+                    <Button variant="ghost" className="text-white">
+                      Cerrar sesión
+                    </Button>
+                  </Form>
                 </li>
               </>
             ) : (

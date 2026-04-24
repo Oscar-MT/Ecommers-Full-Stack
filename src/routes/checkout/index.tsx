@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { useNavigate, useRouteLoaderData } from "react-router";
 import * as z from "zod";
 
 import {
@@ -12,10 +12,11 @@ import {
   Separator,
   SelectField,
 } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
 import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { createOrder } from "@/services/order.service";
+
+import { loader as rootLoader } from "../root/loader";
 
 const countryOptions = [
   { value: "AR", label: "Argentina" },
@@ -74,7 +75,7 @@ type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
 export default function Checkout() {
   const { cart, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
   const navigate = useNavigate();
 
   const {
