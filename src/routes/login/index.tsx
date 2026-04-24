@@ -1,66 +1,80 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Link, useActionData, useSubmit } from "react-router";
+import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
 
-import styles from "./styles.module.css";
+const LoginFormSchema = z.object({
+  email: z
+    .string()
+    .min(1, "El correo electrónico es requerido")
+    .email("Correo electrónico inválido"),
+  password: z
+    .string()
+    .min(1, "La contraseña es requerida")
+    .min(6, "La contraseña debe tener al menos 6 caracteres"),
+});
+
+type LoginFormData = z.infer<typeof LoginFormSchema>;
 
 export default function Login() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const submit = useSubmit();
+  const actionData = useActionData();
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const formData = new FormData(e.currentTarget);
-      const email = formData.get("email") as string;
-      const password = formData.get("password") as string;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isValid },
+    reset,
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(LoginFormSchema),
+    mode: "onTouched",
+  });
 
-      await login(email, password);
-      navigate("/");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Error al iniciar sesión"
-      );
-    } finally {
-      setLoading(false);
-    }
+  async function onSubmit(data: LoginFormData) {
+    submit(data, { method: "post", action: "/login" });
+    reset({ email: "", password: "" });
   }
 
   return (
     <Section>
-      <Container className={styles.login}>
-        <h1 className={styles.login__title}>Inicia sesión en tu cuenta</h1>
-        <form onSubmit={handleSubmit} className={styles.login__form}>
+      <Container className="max-w-sm">
+        <h1 className="mb-10 text-center text-2xl font-bold leading-7">
+          Inicia sesión en tu cuenta
+        </h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <InputField
             label="Correo electrónico"
-            name="email"
             type="email"
-            required
             autoComplete="email"
+            error={errors.email?.message}
+            {...register("email")}
           />
           <InputField
             label="Contraseña"
-            name="password"
             type="password"
-            required
             autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
           />
-          <Button size="lg" className={styles.login__submit} disabled={loading}>
-            {loading ? "Iniciando..." : "Iniciar sesión"}
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!isValid || isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? "Iniciando..." : "Iniciar sesión"}
           </Button>
-          {error && <p className={styles.login__error}>{error}</p>}
+          {actionData?.error && (
+            <p className="mt-2 text-center text-sm leading-5 text-error">
+              {actionData.error}
+            </p>
+          )}
         </form>
-        <div className={styles.login__footer}>
-          <span className={styles.login__footer_text}>
-            ¿Aún no tienes cuenta?
-          </span>
-          <Link to="/signup" className={styles.login__footer_link}>
+        <div className="mt-10 flex justify-center gap-2 text-sm leading-6">
+          <span className="text-muted-foreground">¿Aún no tienes cuenta?</span>
+          <Link to="/signup" className="text-accent-foreground hover:underline">
             Crea una cuenta
           </Link>
         </div>

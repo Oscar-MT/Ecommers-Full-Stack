@@ -3,29 +3,27 @@ import { Link } from "react-router";
 import { formatPrice } from "@/lib/utils";
 import { Product } from "@/models/product.model";
 
-import styles from "./styles.module.css";
-
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   return (
-    <Link to={`/products/${product.id}`} className={styles["product-card"]}>
-      <div className={styles["product-card__container"]}>
-        <div className={styles["product-card__image-container"]}>
+    <Link to={`/products/${product.id}`} className="group block">
+      <div className="relative flex h-full flex-col overflow-hidden rounded-xl border border-separator">
+        <div className="aspect-[3/4] bg-muted-background">
           <img
             src={product.imgSrc}
             alt={product.title}
-            className={styles["product-card__image"]}
+            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
           />
         </div>
-        <div className={styles["product-card__content"]}>
-          <h2 className={styles["product-card__title"]}>{product.title}</h2>
-          <p className={styles["product-card__description"]}>
+        <div className="flex flex-1 flex-col gap-2 p-4">
+          <h2 className="text-sm font-medium leading-5">{product.title}</h2>
+          <p className="text-sm leading-5 text-muted-foreground">
             {product.description}
           </p>
-          <p className={styles["product-card__price"]}>
+          <p className="mt-auto text-base font-medium leading-6">
             {formatPrice(product.price)}
           </p>
         </div>

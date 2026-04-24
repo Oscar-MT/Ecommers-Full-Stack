@@ -1,85 +1,65 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useEffect } from "react";
+import { useLoaderData } from "react-router";
+import { useFetcher } from "react-router";
 
-import { Button, Container, ContainerLoader, Separator } from "@/components/ui";
+import { Button, Container, Separator } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
-import { getProductById } from "@/services/product.service";
 
-import styles from "./styles.module.css";
-import NotFound from "../not-found";
+import { loader as productLoader } from "./loader";
 
 export default function Product() {
-  const { loading: cartLoading, updateCartItem, cart } = useCart();
+  const { cart, setCart } = useCart();
+  const fetcher = useFetcher();
 
-  const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { product } = useLoaderData<typeof productLoader>();
 
   useEffect(() => {
-    if (!id) return;
-
-    async function fetchProduct() {
-      try {
-        const data = await getProductById(Number(id));
-        setProduct(data);
-      } catch (error) {
-        console.error("Error fetching product:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (fetcher.state === "idle" && fetcher.data?.cart) {
+      setCart(fetcher.data.cart);
     }
+  }, [fetcher.data, setCart, fetcher.state]);
 
-    fetchProduct();
-  }, [id]);
-
-  function handleAddToCart() {
-    if (!product || !cart) return;
-
-    const cartItem = cart.items.find((item) => item.productId === product.id);
-    const newQuantity = cartItem ? cartItem.quantity + 1 : 1;
-
-    updateCartItem(product.id, newQuantity);
-  }
-
-  if (loading) return <ContainerLoader />;
-
-  if (!product) {
-    return <NotFound />;
-  }
+  const cartItem = cart?.items.find((item) => item.productId === product.id);
+  const newQuantity = (cartItem?.quantity ?? 0) + 1;
+  const isSubmitting = fetcher.state !== "idle";
 
   return (
     <>
-      <section className={styles.product}>
-        <Container className={styles.product__container}>
-          <div className={styles.product__image}>
+      <section className="py-12">
+        <Container className="flex flex-col gap-8 md:flex-row md:items-start">
+          <div className="w-full max-w-md self-center rounded-xl bg-muted-background md:max-w-xl md:flex-1 md:self-start ">
             <img
               src={product.imgSrc}
               alt={product.title}
-              className={styles.product__image_content}
+              className="aspect-square w-full object-contain"
             />
           </div>
-          <div className={styles.product__info}>
-            <h1 className={styles.product__title}>{product.title}</h1>
-            <p className={styles.product__price}>
-              {formatPrice(product.price)}
+          <div className="flex-1">
+            <h1 className="mb-3 text-3xl font-bold">{product.title}</h1>
+            <p className="mb-6 text-3xl">{formatPrice(product.price)}</p>
+            <p className="mb-10 text-sm text-muted-foreground">
+              {product.description}
             </p>
-            <p className={styles.product__description}>{product.description}</p>
-            <Button
-              size="xl"
-              className={styles.product__button}
-              onClick={handleAddToCart}
-              disabled={cartLoading}
-            >
-              {cartLoading ? "Agregando..." : "Agregar al Carrito"}
-            </Button>
-            <Separator className={styles.product__separator} />
-            <div className={styles.product__features}>
-              <h2 className={styles.product__features_title}>
+            <fetcher.Form method="post" action="/cart/update-item">
+              <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="quantity" value={newQuantity} />
+              <Button
+                type="submit"
+                size="xl"
+                className="w-full md:w-80"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Agregando..." : "Agregar al Carrito"}
+              </Button>
+            </fetcher.Form>
+            <Separator className="my-6" />
+            <div>
+              <h2 className="mb-6 text-sm font-semibold text-accent-foreground">
                 Características
               </h2>
-              <ul className={styles.product__features_list}>
+              <ul className="list-disc pl-4 text-sm text-muted-foreground">
                 {product.features.map((feature, index) => (
                   <li key={index}>{feature}</li>
                 ))}

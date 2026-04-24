@@ -2,8 +2,6 @@ import { clsx } from "clsx";
 
 import { Button, Input } from "@/components/ui";
 
-import styles from "./styles.module.css";
-
 interface PriceFilterProps {
   minPrice: string;
   maxPrice: string;
@@ -29,13 +27,13 @@ export function PriceFilter({
   return (
     <form
       onSubmit={handleSubmit}
-      className={clsx(styles["price-filter"], className)}
+      className={clsx("flex flex-col gap-6", className)}
     >
       <fieldset>
-        <legend className={styles["price-filter__legend"]}>Precio</legend>
-        <div className={styles["price-filter__inputs"]}>
-          <div className={styles["price-filter__field"]}>
-            <label className={styles["price-filter__label"]}>Min</label>
+        <legend className="mb-4 text-base font-medium leading-6">Precio</legend>
+        <div className="flex gap-6">
+          <div className="flex flex-1 flex-col gap-2">
+            <label className="text-sm font-medium leading-5">Min</label>
             <Input
               type="number"
               name="minPrice"
@@ -43,8 +41,8 @@ export function PriceFilter({
               min="0"
             />
           </div>
-          <div className={styles["price-filter__field"]}>
-            <label className={styles["price-filter__label"]}>Max</label>
+          <div className="flex flex-1 flex-col gap-2">
+            <label className="text-sm font-medium leading-5">Max</label>
             <Input
               type="number"
               name="maxPrice"
@@ -55,12 +53,7 @@ export function PriceFilter({
         </div>
       </fieldset>
 
-      <Button
-        type="submit"
-        size="xl"
-        variant="secondary"
-        className={styles["price-filter__button"]}
-      >
+      <Button type="submit" size="xl" variant="secondary" className="w-full">
         Filtar Productos
       </Button>
     </form>

@@ -1,15 +1,16 @@
 import { clsx } from "clsx";
 import * as React from "react";
 
-import styles from "./styles.module.css";
-
 const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
 >(({ className, children, ...props }, ref) => (
   <select
     ref={ref}
-    className={clsx(styles["basic-select"], className)}
+    className={clsx(
+      "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+      className
+    )}
     {...props}
   >
     {children}

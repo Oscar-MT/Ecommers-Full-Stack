@@ -1,48 +1,43 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useRouteLoaderData, Form } from "react-router";
 
 import { Button, Container } from "@/components/ui";
-import { useAuth } from "@/contexts/auth.context";
 
-import styles from "./styles.module.css";
+import { loader as rootLoader } from "../../loader";
 
 export default function AuthNav() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
-  function onLogout() {
-    logout();
-    navigate("/");
-  }
+  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
 
   return (
-    <div className={styles["auth-nav"]}>
-      <Container className={styles["auth-nav__container"]}>
+    <div className="bg-black text-white text-sm font-medium">
+      <Container className="h-10 flex justify-end items-center">
         <nav aria-label="Autenticación de usuario">
-          <ul className={styles["auth-nav__list"]}>
+          <ul className="flex items-center gap-4">
             {user ? (
               <>
-                <li className={styles["auth-nav__item"]}>
-                  Bienvenido {user.name || user.email}
-                </li>
-                <li className={styles["auth-nav__item"]}>
-                  <Button
-                    variant="ghost"
-                    className={styles["auth-nav__button"]}
-                    onClick={onLogout}
-                  >
-                    Cerrar sesión
-                  </Button>
+                <li>Bienvenido {user.email}</li>
+                <li>
+                  <Form method="post" action="/logout">
+                    <Button variant="ghost" className="text-white">
+                      Cerrar sesión
+                    </Button>
+                  </Form>
                 </li>
               </>
             ) : (
               <>
-                <li className={styles["auth-nav__item"]}>
-                  <Link to="/login" className={styles["auth-nav__link"]}>
+                <li>
+                  <Link
+                    to="/login"
+                    className="no-underline hover:underline hover:decoration-white hover:underline-offset-2"
+                  >
                     Iniciar sesión
                   </Link>
                 </li>
-                <li className={styles["auth-nav__item"]}>
-                  <Link to="/signup" className={styles["auth-nav__link"]}>
+                <li>
+                  <Link
+                    to="/signup"
+                    className="no-underline hover:underline hover:decoration-white hover:underline-offset-2"
+                  >
                     Crear una cuenta
                   </Link>
                 </li>

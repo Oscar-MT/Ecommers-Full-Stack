@@ -1,54 +1,39 @@
+import { API_URL } from "@/constants";
 import { Category } from "@/models/category.model";
 
-const categories: Category[] = [
-  {
-    id: 1,
-    title: "Polos",
-    slug: "polos",
-    imgSrc: "/images/polos.jpg",
-    alt: "Hombre luciendo polo azul",
-    description:
-      "Polos exclusivos con diseños que todo desarrollador querrá lucir. Ideales para llevar el código a donde vayas.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-  {
-    id: 2,
-    title: "Tazas",
-    slug: "tazas",
-    imgSrc: "/images/tazas.jpg",
-    alt: "Tazas con diseño de código",
-    description:
-      "Tazas que combinan perfectamente con tu café matutino y tu pasión por la programación.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-  {
-    id: 3,
-    title: "Stickers",
-    slug: "stickers",
-    imgSrc: "/images/stickers.jpg",
-    alt: "Stickers de desarrollo web",
-    description:
-      "Personaliza tu espacio de trabajo con nuestros stickers únicos y muestra tu amor por el desarrollo web.",
-    createdAt: "2025-10-14T01:53:10.703Z",
-    updatedAt: "2025-10-14T01:53:10.703Z",
-  },
-];
-
-export function getAllCategories(): Promise<Category[]> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(categories);
-    }, 500);
+/**
+ * Fetches all categories from the backend API.
+ * @returns A promise that resolves to an array of categories.
+ */
+export async function getAllCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_URL}/api/categories`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
   });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener las categorías");
+  }
+
+  const { data: categories }: { data: Category[] } = await response.json();
+
+  return categories || [];
 }
 
-export function getCategoryBySlug(slug: string): Promise<Category | null> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const category = categories.find((cat) => cat.slug === slug);
-      resolve(category || null);
-    }, 500);
-  });
+/**
+ * Fetches a category by its slug from the backend API.
+ * @param slug The slug of the category to fetch.
+ * @returns A promise that resolves to the category or null if not found.
+ */
+export async function getCategoryBySlug(
+  slug: string
+): Promise<Category | null> {
+  const categories = await getAllCategories();
+
+  const category = categories.find((cat) => cat.slug === slug);
+
+  return category || null;
 }

@@ -9,3 +9,11 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ProductsByCategoryResponse = {
+  data: Product[];
+};
+
+export type ProductResponse = {
+  data: Product;
+};

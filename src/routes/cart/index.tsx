@@ -5,28 +5,31 @@ import { Button, Container, Section } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 
-import styles from "./styles.module.css";
-
 export default function Cart() {
   const { cart, updateCartItem, removeCartItem } = useCart();
 
   return (
     <Section>
-      <Container className={styles.cart}>
-        <h1 className={styles.cart__title}>Carrito de compras</h1>
-        <div className={styles.cart__container}>
+      <Container className="max-w-xl mx-auto">
+        <h1 className="text-3xl leading-8 font-bold text-center mb-12">
+          Carrito de compras
+        </h1>
+        <div className="border border-border rounded-xl flex flex-col max-w-lg mx-auto">
           {cart?.items?.map((item) => (
-            <div key={item.productId} className={styles.cart__item}>
-              <div className={styles["cart__item-image"]}>
+            <div
+              key={item.productId}
+              className="flex gap-6 p-6 border-b border-border"
+            >
+              <div className="w-20 rounded-xl bg-muted-background">
                 <img
                   src={item.imgSrc}
                   alt={item.title}
-                  className={styles["cart__item-image-content"]}
+                  className="w-full aspect-[2/3] object-contain"
                 />
               </div>
-              <div className={styles["cart__item-details"]}>
-                <div className={styles["cart__item-header"]}>
-                  <h2 className={styles["cart__item-title"]}>{item.title}</h2>
+              <div className="flex-grow flex flex-col justify-between">
+                <div className="flex gap-4 justify-between items-center">
+                  <h2 className="text-3.5 leading-5">{item.title}</h2>
                   <Button
                     size="sm-icon"
                     variant="outline"
@@ -35,11 +38,11 @@ export default function Cart() {
                     <Trash2 />
                   </Button>
                 </div>
-                <div className={styles["cart__item-footer"]}>
-                  <p className={styles["cart__item-price"]}>
+                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                  <p className="text-3.5 leading-5 font-medium">
                     {formatPrice(item.price)}
                   </p>
-                  <div className={styles["cart__item-quantity"]}>
+                  <div className="flex gap-4 items-center">
                     <Button
                       onClick={() =>
                         updateCartItem(item.productId, item.quantity - 1)
@@ -50,7 +53,7 @@ export default function Cart() {
                     >
                       <Minus />
                     </Button>
-                    <span className={styles["cart__item-quantity-display"]}>
+                    <span className="h-8 w-8 flex justify-center items-center border border-border rounded-md p-2">
                       {item.quantity}
                     </span>
                     <Button
@@ -67,12 +70,12 @@ export default function Cart() {
               </div>
             </div>
           ))}
-          <div className={styles.cart__total}>
+          <div className="flex justify-between p-6 text-4 leading-6 font-medium border-b border-border">
             <p>Total</p>
             <p>{formatPrice(cart?.totals.grandTotal || 0)}</p>
           </div>
-          <div className={styles.cart__action}>
-            <Button size="lg" className={styles["cart__action-button"]} asChild>
+          <div className="p-6">
+            <Button size="lg" className="w-full" asChild>
               {cart?.items && cart.items.length > 0 ? (
                 <Link to="/checkout">Continuar Compra</Link>
               ) : (

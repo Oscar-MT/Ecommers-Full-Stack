@@ -2,8 +2,6 @@ import * as SeparatorPrimitive from "@radix-ui/react-separator";
 import { clsx } from "clsx";
 import * as React from "react";
 
-import styles from "./styles.module.css";
-
 const Separator = React.forwardRef<
   React.ElementRef<typeof SeparatorPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>
@@ -17,8 +15,8 @@ const Separator = React.forwardRef<
       decorative={decorative}
       orientation={orientation}
       className={clsx(
-        styles.separator,
-        styles[`separator--${orientation}`],
+        "shrink-0 bg-border",
+        orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
         className
       )}
       {...props}

@@ -1,98 +1,92 @@
-import { Cart, type CartItem } from "@/models/cart.model";
-import { products } from "@/services/product.service";
+import { API_URL } from "@/constants/index";
+import { Cart } from "@/models/cart.model";
 
-export function calculateTotal(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-}
-
-const blankCart: Cart = {
-  id: 0,
-  items: [],
-  totals: {
-    itemCount: 0,
-    grandTotal: 0,
-  },
-  createdAt: "",
-  updatedAt: "",
-};
-
-function getSavedCart(): Cart | null {
-  const savedCart = localStorage.getItem("cart");
-  return savedCart ? JSON.parse(savedCart) : null;
-}
-
-function saveCart(cart: Cart): void {
-  localStorage.setItem("cart", JSON.stringify(cart));
-}
-
-export function getCart(): Promise<Cart> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const savedCart = getSavedCart();
-      if (!savedCart) {
-        saveCart(blankCart);
-        resolve(blankCart);
-        return;
-      }
-      resolve(savedCart);
-    }, 350);
+/**
+ * Fetches the authenticated user's current cart from the API.
+ *
+ * The request includes cookies so the backend can resolve the cart
+ * associated with the current session.
+ *
+ * @returns A promise that resolves with the current cart state.
+ * @throws {Error} If the API response is not successful.
+ */
+export async function getCart(): Promise<Cart> {
+  const response = await fetch(`${API_URL}/api/cart`, {
+    method: "GET",
+    credentials: "include",
   });
+
+  const { data, error } = await response.json();
+
+  if (!response.ok) throw new Error(error || "Error al obtener el carrito");
+
+  return data;
 }
 
-export function updateCartItem(
+/**
+ * Updates the quantity of a specific cart item.
+ *
+ * Sends the new quantity for the given product to the backend and
+ * returns the updated cart payload.
+ *
+ * @param productId The product identifier to update in the cart.
+ * @param quantity The new quantity to persist for the cart item.
+ * @returns A promise that resolves with the updated cart.
+ * @throws {Error} If the API response is not successful.
+ */
+export async function updateCartItem(
   productId: number,
   quantity: number
 ): Promise<Cart> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const cart = getSavedCart() || blankCart;
-
-      const item = cart.items.find((item) => item.productId === productId);
-      if (item) {
-        item.quantity = quantity;
-        item.lineTotal = item.price * quantity;
-      } else {
-        const product = products.find((p) => p.id === productId);
-        if (product) {
-          cart.items.push({
-            productId: product.id,
-            title: product.title,
-            imgSrc: product.imgSrc,
-            quantity: quantity,
-            price: product.price,
-            lineTotal: product.price * quantity,
-          });
-        }
-      }
-      cart.totals.itemCount = cart.items.reduce(
-        (sum, item) => sum + item.quantity,
-        0
-      );
-      cart.totals.grandTotal = calculateTotal(cart.items);
-
-      saveCart(cart);
-      resolve(cart);
-    }, 350);
+  const response = await fetch(`${API_URL}/api/cart/items/${productId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ quantity }),
   });
+
+  const { data, error } = await response.json();
+
+  if (!response.ok) throw new Error(error || "Error al actualizar el carrito");
+
+  return data;
 }
 
-export function removeCartItem(productId: number): Cart {
-  const cart = getSavedCart() || blankCart;
-  cart.items = cart.items.filter((item) => item.productId !== productId);
-  cart.totals.itemCount = cart.items.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
-  cart.totals.grandTotal = calculateTotal(cart.items);
-  saveCart(cart);
-  return cart;
+/**
+ * Removes an item from the cart by product ID.
+ *
+ * @param productId The product identifier to remove from the cart.
+ * @returns A promise that resolves with the updated cart after removal.
+ * @throws {Error} If the API response is not successful.
+ */
+export async function removeCartItem(productId: number): Promise<Cart> {
+  const res = await fetch(`${API_URL}/api/cart/items/${productId}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  });
+
+  const { data, error } = await res.json();
+  if (!res.ok) throw new Error(error || "Error al eliminar el item");
+
+  return data;
 }
 
-export function clearCart(): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      localStorage.removeItem("cart");
-      resolve();
-    }, 350);
+/**
+ * Clears all items from the current cart on the backend.
+ *
+ * @returns A promise that resolves when the cart has been cleared.
+ * @throws {Error} If the API response is not successful.
+ */
+export async function clearCart(): Promise<void> {
+  const response = await fetch(`${API_URL}/api/cart/clear`, {
+    method: "POST",
+    credentials: "include",
   });
+
+  if (!response.ok) {
+    const { error } = await response.json();
+
+    throw new Error(error || "Error al vaciar el carrito");
+  }
 }

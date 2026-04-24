@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
+import { useRouteLoaderData } from "react-router";
 
-import { useAuth } from "@/contexts/auth.context";
 import { CartContext } from "@/contexts/cart.context";
 import { Cart } from "@/models/cart.model";
 import { Product } from "@/models/product.model";
+import { loader as rootLoader } from "@/routes/root/loader";
 import * as cartService from "@/services/cart.service";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removeCartItem,
         updateCartItem,
         clearCart,
+        setCart,
       }}
     >
       {children}
