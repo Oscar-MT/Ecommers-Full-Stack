@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 
 import { ContainerLoader } from "./components/ui";
 import Cart from "./routes/cart";
+import { action as clearCartAction } from "./routes/cart/clear-cart";
 import { action as removeItemAction } from "./routes/cart/remove-item";
 import { action as updateItemAction } from "./routes/cart/update-item";
 import Category from "./routes/category";
@@ -58,6 +59,10 @@ const router = createBrowserRouter([
       {
         path: "/cart/remove-item",
         action: removeItemAction,
+      },
+      {
+        path: "/cart/clear-cart",
+        action: clearCartAction,
       },
       {
         path: "/checkout",
