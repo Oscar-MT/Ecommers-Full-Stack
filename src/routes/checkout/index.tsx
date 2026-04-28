@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useRouteLoaderData } from "react-router";
+import { useFetcher } from "react-router";
 import * as z from "zod";
 
 import {
@@ -12,7 +13,6 @@ import {
   Separator,
   SelectField,
 } from "@/components/ui";
-import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { createOrder } from "@/services/order.service";
 
@@ -74,8 +74,8 @@ const CheckoutSchema = z.object({
 type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
 export default function Checkout() {
-  const { cart, clearCart } = useCart();
-  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const fetcher = useFetcher();
   const navigate = useNavigate();
 
   const {
@@ -103,7 +103,7 @@ export default function Checkout() {
       }
       const order = await createOrder(formData);
       navigate(`/order-confirmation/${order.id}`);
-      clearCart();
+      fetcher.submit({}, { method: "post", action: "/cart/clear-cart" });
     } catch (error) {
       reset({
         email: "",
