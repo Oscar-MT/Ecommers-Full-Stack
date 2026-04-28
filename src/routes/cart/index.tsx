@@ -1,12 +1,16 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useRouteLoaderData } from "react-router";
 
 import { Button, Container, Section } from "@/components/ui";
 import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 
+import { loader as rootLoader } from "../root/loader";
+
 export default function Cart() {
-  const { cart, updateCartItem, removeCartItem } = useCart();
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+
+  const { updateCartItem, removeCartItem } = useCart();
 
   return (
     <Section>
