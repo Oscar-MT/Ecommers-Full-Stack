@@ -11,7 +11,7 @@ import { clientLoader as rootLoader } from "../root/loader";
 export { clientLoader } from "./loader";
 
 export default function Product() {
-  const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
   const { product } = useLoaderData<typeof productLoader>();
   const fetcher = useFetcher();
 

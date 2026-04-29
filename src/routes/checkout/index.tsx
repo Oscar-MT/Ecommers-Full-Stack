@@ -74,7 +74,7 @@ const CheckoutSchema = z.object({
 type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
 export default function Checkout() {
-  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
   const fetcher = useFetcher();
   const navigate = useNavigate();
 

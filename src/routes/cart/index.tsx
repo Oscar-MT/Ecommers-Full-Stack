@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { clientLoader as rootLoader } from "../root/loader";
 
 export default function Cart() {
-  const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   const fetcher = useFetcher();
 
