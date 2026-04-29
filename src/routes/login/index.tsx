@@ -5,7 +5,9 @@ import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 
-import { action as loginAction } from "./login-action";
+import { clientAction as loginAction } from "./login-action";
+
+export { clientAction } from "./login-action";
 
 const LoginFormSchema = z.object({
   email: z

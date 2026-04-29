@@ -5,7 +5,9 @@ import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 
-import { action as signupAction } from "./signup-action";
+import { clientAction as signupAction } from "./signup-action";
+
+export { clientAction } from "./signup-action";
 
 const signupFormSchema = z
   .object({

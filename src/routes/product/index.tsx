@@ -5,8 +5,10 @@ import { Button, Container, Separator } from "@/components/ui";
 import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
 
-import { loader as productLoader } from "./loader";
-import { loader as rootLoader } from "../root/loader";
+import { clientLoader as productLoader } from "./loader";
+import { clientLoader as rootLoader } from "../root/loader";
+
+export { clientLoader } from "./loader";
 
 export default function Product() {
   const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;

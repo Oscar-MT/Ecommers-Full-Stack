@@ -1,94 +1,92 @@
-import { createBrowserRouter } from "react-router";
+import { ComponentType } from "react";
+import {
+  ActionFunction,
+  ActionFunctionArgs,
+  createBrowserRouter,
+  LoaderFunction,
+  LoaderFunctionArgs,
+} from "react-router";
 
 import { ContainerLoader } from "./components/ui";
-import Cart from "./routes/cart";
-import { action as clearCartAction } from "./routes/cart/clear-cart";
-import { action as removeItemAction } from "./routes/cart/remove-item";
-import { action as updateItemAction } from "./routes/cart/update-item";
-import Category from "./routes/category";
-import { loader as categoryLoader } from "./routes/category/loader";
-import Checkout from "./routes/checkout";
-import Home from "./routes/home";
-import { loader as homeLoader } from "./routes/home/loader";
-import Login from "./routes/login";
-import { action as loginAction } from "./routes/login/login-action";
-import { action as logoutAction } from "./routes/logout/logout-action";
 import NotFound from "./routes/not-found";
-import OrderConfirmation from "./routes/order-confirmation";
-import Product from "./routes/product";
-import { loader as productLoader } from "./routes/product/loader";
-import Root from "./routes/root";
-import { loader as rootLoader } from "./routes/root/loader";
-import Signup from "./routes/signup";
-import { action as signupAction } from "./routes/signup/signup-action";
+
+type RouteModule = {
+  default?: ComponentType;
+  clientLoader?: (args: LoaderFunctionArgs) => ReturnType<LoaderFunction>;
+  clientAction?: (args: ActionFunctionArgs) => ReturnType<ActionFunction>;
+} & Record<string, unknown>;
+
+function convert<M extends RouteModule>(m: M) {
+  const { clientLoader, clientAction, default: Component, ...rest } = m;
+  return {
+    ...rest,
+    loader: clientLoader,
+    action: clientAction,
+    Component,
+  };
+}
 
 const router = createBrowserRouter([
   {
     id: "root",
-    element: <Root />,
-    loader: rootLoader,
+    lazy: () => import("./routes/root").then(convert),
     children: [
       {
         index: true,
-        element: <Home />,
-        loader: homeLoader,
+        lazy: () => import("./routes/home").then(convert),
         HydrateFallback: ContainerLoader,
       },
       {
         path: "/:category",
-        element: <Category />,
-        loader: categoryLoader,
+        lazy: () => import("./routes/category").then(convert),
         HydrateFallback: ContainerLoader,
         errorElement: <NotFound />,
       },
       {
         path: "/products/:id",
-        element: <Product />,
-        loader: productLoader,
+        lazy: () => import("./routes/product").then(convert),
         errorElement: <NotFound />,
         HydrateFallback: ContainerLoader,
       },
       {
         path: "/cart",
-        element: <Cart />,
+        lazy: () => import("./routes/cart").then(convert),
       },
       {
         path: "/cart/update-item",
-        action: updateItemAction,
+        lazy: () => import("./routes/cart/update-item").then(convert),
       },
       {
         path: "/cart/remove-item",
-        action: removeItemAction,
+        lazy: () => import("./routes/cart/remove-item").then(convert),
       },
       {
         path: "/cart/clear-cart",
-        action: clearCartAction,
+        lazy: () => import("./routes/cart/clear-cart").then(convert),
       },
       {
         path: "/checkout",
-        element: <Checkout />,
+        lazy: () => import("./routes/checkout").then(convert),
       },
       {
         path: "/order-confirmation/:orderId",
-        element: <OrderConfirmation />,
+        lazy: () => import("./routes/order-confirmation").then(convert),
       },
       {
         path: "/login",
-        element: <Login />,
-        action: loginAction,
+        lazy: () => import("./routes/login").then(convert),
       },
       {
         path: "/signup",
-        element: <Signup />,
-        action: signupAction,
+        lazy: () => import("./routes/signup").then(convert),
       },
       {
         path: "/logout",
-        action: logoutAction,
+        lazy: () => import("./routes/logout/logout-action").then(convert),
       },
       {
         path: "*",
-        element: <NotFound />,
+        lazy: () => import("./routes/not-found").then(convert),
       },
     ],
   },

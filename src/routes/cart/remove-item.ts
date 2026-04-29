@@ -2,7 +2,7 @@ import { ActionFunctionArgs } from "react-router";
 
 import * as cartService from "@/services/cart.service";
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function clientAction({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const productId = formData.get("productId");
 
