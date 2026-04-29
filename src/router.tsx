@@ -12,7 +12,7 @@ import Home from "./routes/home";
 import { loader as homeLoader } from "./routes/home/loader";
 import Login from "./routes/login";
 import { action as loginAction } from "./routes/login/login-action";
-import { action as logoutAction } from "./routes/logout/logout";
+import { action as logoutAction } from "./routes/logout/logout-action";
 import NotFound from "./routes/not-found";
 import OrderConfirmation from "./routes/order-confirmation";
 import Product from "./routes/product";

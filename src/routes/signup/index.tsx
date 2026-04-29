@@ -5,6 +5,8 @@ import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 
+import { action as signupAction } from "./signup-action";
+
 const signupFormSchema = z
   .object({
     email: z
@@ -26,7 +28,7 @@ type SignupFormData = z.infer<typeof signupFormSchema>;
 
 export default function Signup() {
   const submit = useSubmit();
-  const actionData = useActionData();
+  const actionData = useActionData<typeof signupAction>();
 
   const {
     register,

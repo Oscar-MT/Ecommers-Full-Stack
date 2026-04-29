@@ -11,13 +11,10 @@ export async function action({ request }: ActionFunctionArgs) {
     await authService.login(String(email), String(password));
     return redirect("/");
   } catch (error) {
-    return Response.json(
-      {
-        success: false,
-        error:
-          error instanceof Error ? error.message : "No se pudo iniciar sesión.",
-      },
-      { status: 500 }
-    );
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+    };
   }
 }

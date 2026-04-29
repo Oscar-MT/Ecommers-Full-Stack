@@ -5,6 +5,8 @@ import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 
+import { action as loginAction } from "./login-action";
+
 const LoginFormSchema = z.object({
   email: z
     .string()
@@ -20,7 +22,7 @@ type LoginFormData = z.infer<typeof LoginFormSchema>;
 
 export default function Login() {
   const submit = useSubmit();
-  const actionData = useActionData();
+  const actionData = useActionData<typeof loginAction>();
 
   const {
     register,
