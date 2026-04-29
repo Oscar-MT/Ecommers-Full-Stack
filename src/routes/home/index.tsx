@@ -3,7 +3,9 @@ import { Link, useLoaderData } from "react-router";
 import { Truck, Return, Ribbon, Idea } from "@/components/icons";
 import { Button, Container } from "@/components/ui";
 
-import { loader as homeLoader } from "./loader";
+import { clientLoader as homeLoader } from "./loader";
+
+export { clientLoader } from "./loader";
 
 const features = [
   {

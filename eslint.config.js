@@ -23,7 +23,21 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true },
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            "loader",
+            "action",
+            "clientLoader",
+            "clientAction",
+            "meta",
+            "links",
+            "headers",
+            "handle",
+            "HydrateFallback",
+            "ErrorBoundary",
+          ],
+        },
       ],
       "import/order": [
         "error",

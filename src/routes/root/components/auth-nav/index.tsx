@@ -2,10 +2,10 @@ import { Link, useRouteLoaderData, Form } from "react-router";
 
 import { Button, Container } from "@/components/ui";
 
-import { loader as rootLoader } from "../../loader";
+import { clientLoader as rootLoader } from "../../loader";
 
 export default function AuthNav() {
-  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { user } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   return (
     <div className="bg-black text-white text-sm font-medium">

@@ -4,10 +4,10 @@ import { Link, useFetcher, useRouteLoaderData } from "react-router";
 import { Button, Container, Section } from "@/components/ui";
 import { formatPrice } from "@/lib/utils";
 
-import { loader as rootLoader } from "../root/loader";
+import { clientLoader as rootLoader } from "../root/loader";
 
 export default function Cart() {
-  const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   const fetcher = useFetcher();
 

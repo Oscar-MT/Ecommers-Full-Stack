@@ -5,7 +5,9 @@ import { type Category } from "@/models/category.model";
 
 import { PriceFilter } from "./components/price-filter";
 import { ProductCard } from "./components/product-card";
-import { loader as categoryLoader } from "./loader";
+import { clientLoader as categoryLoader } from "./loader";
+
+export { clientLoader } from "./loader";
 
 export default function Category() {
   const [searchParams, setSearchParams] = useSearchParams();

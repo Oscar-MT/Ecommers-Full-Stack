@@ -16,7 +16,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { createOrder } from "@/services/order.service";
 
-import { loader as rootLoader } from "../root/loader";
+import { clientLoader as rootLoader } from "../root/loader";
 
 const countryOptions = [
   { value: "AR", label: "Argentina" },
@@ -74,7 +74,7 @@ const CheckoutSchema = z.object({
 type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
 export default function Checkout() {
-  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
   const fetcher = useFetcher();
   const navigate = useNavigate();
 

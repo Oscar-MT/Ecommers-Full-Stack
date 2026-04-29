@@ -3,10 +3,10 @@ import { Link, useRouteLoaderData } from "react-router";
 
 import { Button } from "@/components/ui";
 
-import { loader as rootLoader } from "../../loader";
+import { clientLoader as rootLoader } from "../../loader";
 
 export default function HeaderActions() {
-  const { cart } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   const totalItems = cart ? cart.totals.itemCount : 0;
 

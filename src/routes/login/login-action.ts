@@ -2,7 +2,7 @@ import { ActionFunctionArgs, redirect } from "react-router";
 
 import * as authService from "@/services/auth.service";
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function clientAction({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const email = formData.get("email");
   const password = formData.get("password");
