@@ -1,18 +1,18 @@
-import { useLoaderData, useRouteLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
 import { useFetcher } from "react-router";
 
 import { Button, Container, Separator } from "@/components/ui";
 import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
 
-import { clientLoader as productLoader } from "./loader";
+import { Route } from "./+types";
 import { clientLoader as rootLoader } from "../root/loader";
 
 export { clientLoader } from "./loader";
 
-export default function Product() {
+export default function Product({ loaderData }: Route.ComponentProps) {
   const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
-  const { product } = useLoaderData<typeof productLoader>();
+  const { product } = loaderData;
   const fetcher = useFetcher();
 
   const cartItem = cart?.items.find((item) => item.productId === product.id);

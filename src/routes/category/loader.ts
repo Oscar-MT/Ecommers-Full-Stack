@@ -1,15 +1,15 @@
-import { LoaderFunctionArgs } from "react-router";
-
 import { Category } from "@/models/category.model";
 import { getCategoryBySlug } from "@/services/category.service";
 import { getProductsByCategoryId } from "@/services/product.service";
+
+import { Route } from "./+types";
 
 function isValidCategorySlug(slug: string | undefined): boolean {
   const validSlugs = ["polos", "tazas", "stickers"];
   return slug !== undefined && validSlugs.includes(slug);
 }
 
-export async function clientLoader({ params }: LoaderFunctionArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const { category: slug } = params;
 
   if (!isValidCategorySlug(slug)) {

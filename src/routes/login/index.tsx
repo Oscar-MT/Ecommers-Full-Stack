@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useActionData, useSubmit } from "react-router";
+import { Link, useSubmit } from "react-router";
 import * as z from "zod";
 
 import { Button, Container, InputField, Section } from "@/components/ui";
 
-import { clientAction as loginAction } from "./login-action";
+import { Route } from "./+types";
 
 export { clientAction } from "./login-action";
 
@@ -22,9 +22,8 @@ const LoginFormSchema = z.object({
 
 type LoginFormData = z.infer<typeof LoginFormSchema>;
 
-export default function Login() {
+export default function Login({ actionData }: Route.ComponentProps) {
   const submit = useSubmit();
-  const actionData = useActionData<typeof loginAction>();
 
   const {
     register,

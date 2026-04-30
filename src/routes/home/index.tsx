@@ -1,9 +1,9 @@
-import { Link, useLoaderData } from "react-router";
+import { Link } from "react-router";
 
 import { Truck, Return, Ribbon, Idea } from "@/components/icons";
 import { Button, Container } from "@/components/ui";
 
-import { clientLoader as homeLoader } from "./loader";
+import { Route } from "./+types";
 
 export { clientLoader } from "./loader";
 
@@ -34,8 +34,8 @@ const features = [
   },
 ];
 
-export default function Home() {
-  const { categories } = useLoaderData<typeof homeLoader>();
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { categories } = loaderData;
 
   return (
     <>
