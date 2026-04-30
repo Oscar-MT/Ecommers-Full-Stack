@@ -1,8 +1,11 @@
 import * as cartService from "@/services/cart.service";
 
-export async function action() {
+import { Route } from "./+types";
+
+export async function action({ request }: Route.ActionArgs) {
+  const cookies = request.headers.get("cookie") || "";
   try {
-    const clearCart = await cartService.clearCart();
+    const clearCart = await cartService.clearCart({ cookies });
 
     return Response.json({
       success: true,
