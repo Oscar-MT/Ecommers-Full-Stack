@@ -3,7 +3,7 @@ import { Link, useRouteLoaderData } from "react-router";
 
 import { Button } from "@/components/ui";
 
-import { clientLoader as rootLoader } from "../../loader";
+import { loader as rootLoader } from "../../loader";
 
 export default function HeaderActions() {
   const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;

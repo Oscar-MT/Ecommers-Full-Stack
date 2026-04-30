@@ -5,7 +5,7 @@ import { Button, Container } from "@/components/ui";
 
 import { Route } from "./+types";
 
-export { clientLoader } from "./loader";
+export { loader } from "./loader";
 
 const features = [
   {

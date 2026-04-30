@@ -1,6 +1,6 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
-import { ThemeProvider } from "./providers/theme-provider";
+// import { ThemeProvider } from "./providers/theme-provider";
 import "./index.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -25,8 +25,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function Root() {
   return (
-    <ThemeProvider storageKey="fullstock-ui-theme">
-      <Outlet />
-    </ThemeProvider>
+    // <ThemeProvider storageKey="fullstock-ui-theme">
+    <Outlet />
+    // </ThemeProvider>
   );
 }

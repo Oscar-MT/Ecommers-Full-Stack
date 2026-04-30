@@ -6,7 +6,7 @@ import { Button, Container, Input, Section, Separator } from "@/components/ui";
 import AuthNav from "./components/auth-nav";
 import HeaderMain from "./components/header-main";
 
-export { clientLoader } from "./loader";
+export { loader } from "./loader";
 
 export default function Root() {
   const [email, setEmail] = useState("");

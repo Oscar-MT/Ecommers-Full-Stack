@@ -2,7 +2,7 @@ import { Link, useRouteLoaderData, Form } from "react-router";
 
 import { Button, Container } from "@/components/ui";
 
-import { clientLoader as rootLoader } from "../../loader";
+import { loader as rootLoader } from "../../loader";
 
 export default function AuthNav() {
   const { user } = useRouteLoaderData<typeof rootLoader>("root-node")!;
