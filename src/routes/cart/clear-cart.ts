@@ -1,6 +1,6 @@
 import * as cartService from "@/services/cart.service";
 
-export async function clientAction() {
+export async function action() {
   try {
     const clearCart = await cartService.clearCart();
 

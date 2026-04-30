@@ -7,7 +7,7 @@ import { Button, Container, InputField, Section } from "@/components/ui";
 
 import { Route } from "./+types";
 
-export { clientAction } from "./login-action";
+export { action } from "./login-action";
 
 const LoginFormSchema = z.object({
   email: z

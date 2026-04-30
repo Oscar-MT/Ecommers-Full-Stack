@@ -2,7 +2,7 @@ import { redirect } from "react-router";
 
 import * as authService from "@/services/auth.service";
 
-export async function clientAction() {
+export async function action() {
   await authService.logout();
   return redirect("/");
 }

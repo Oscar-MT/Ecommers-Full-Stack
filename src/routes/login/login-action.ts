@@ -4,7 +4,7 @@ import * as authService from "@/services/auth.service";
 
 import { Route } from "./+types";
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const email = formData.get("email");
   const password = formData.get("password");
