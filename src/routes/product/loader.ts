@@ -1,8 +1,8 @@
-import { LoaderFunctionArgs } from "react-router";
-
 import { getProductById } from "@/services/product.service";
 
-export async function clientLoader({ params }: LoaderFunctionArgs) {
+import { Route } from "./+types";
+
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const { id } = params;
 
   const product = await getProductById(Number(id));
