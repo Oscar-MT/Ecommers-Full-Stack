@@ -1,11 +1,25 @@
 import { API_URL } from "@/constants/index";
 import { User } from "@/models/user.model";
 
-export async function getCurrentUser(): Promise<User | null> {
+type RequestContext = {
+  cookies?: string;
+};
+
+type AuthResponse = {
+  user?: User;
+  setCookie?: string | null;
+};
+
+export async function getCurrentUser({
+  cookies,
+}: RequestContext): Promise<User | null> {
   try {
     const response = await fetch(`${API_URL}/api/me`, {
       method: "GET",
-      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(cookies ? { Cookie: cookies } : {}),
+      },
     });
 
     // if fetch response is not ok, return null (user is not authenticated or there was an error)
@@ -29,13 +43,17 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-export async function login(email: string, password: string): Promise<User> {
+export async function login(
+  email: string,
+  password: string,
+  { cookies }: RequestContext
+): Promise<AuthResponse> {
   const response = await fetch(`${API_URL}/api/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
     },
-    credentials: "include", //allows to send cookies automatically
     body: JSON.stringify({ email, password }),
   });
 
@@ -47,21 +65,24 @@ export async function login(email: string, password: string): Promise<User> {
     }
   }
 
-  const user: User = data;
-  return user;
+  return {
+    user: data as User,
+    setCookie: response.headers.get("Set-Cookie"),
+  };
 }
 
 export async function signup(
   email: string,
   password: string,
-  confirmPassword: string
-): Promise<User> {
+  confirmPassword: string,
+  { cookies }: RequestContext
+): Promise<AuthResponse> {
   const response = await fetch(`${API_URL}/api/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
     },
-    credentials: "include",
     body: JSON.stringify({ email, password, confirmPassword: confirmPassword }),
   });
 
@@ -73,21 +94,31 @@ export async function signup(
     }
   }
 
-  const user: User = data;
-  return user;
+  return {
+    user: data as User,
+    setCookie: response.headers.get("Set-Cookie"),
+  };
 }
 
-export async function logout(): Promise<void> {
+export async function logout({
+  cookies,
+}: RequestContext): Promise<AuthResponse> {
   try {
     const response = await fetch(`${API_URL}/api/logout`, {
       method: "POST",
-      credentials: "include", // sends automatically sessionid on the header
+      headers: {
+        "Content-Type": "application/json",
+        ...(cookies ? { Cookie: cookies } : {}),
+      },
     });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message);
     }
+    return {
+      setCookie: response.headers.get("Set-Cookie"),
+    };
   } catch (error) {
     console.error("Error when logging out:", error);
     throw error;

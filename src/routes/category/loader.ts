@@ -24,6 +24,5 @@ export async function loader({ params }: Route.LoaderArgs) {
 
   const products = await getProductsByCategoryId(category.id);
 
-  console.log({category, products})
   return { category, products };
 }

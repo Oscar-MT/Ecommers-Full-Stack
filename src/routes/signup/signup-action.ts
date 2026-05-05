@@ -9,14 +9,18 @@ export async function action({ request }: Route.ActionArgs) {
   const email = formData.get("email");
   const password = formData.get("password");
   const confirmPassword = formData.get("confirmPassword");
+  const cookies = request.headers.get("cookie") || "";
 
   try {
-    await authService.signup(
+    const { setCookie } = await authService.signup(
       String(email),
       String(password),
-      String(confirmPassword)
+      String(confirmPassword),
+      { cookies }
     );
-    return redirect("/");
+    return redirect("/", {
+      headers: setCookie ? { "Set-Cookie": setCookie } : undefined,
+    });
   } catch (error) {
     return {
       success: false,
