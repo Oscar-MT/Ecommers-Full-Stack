@@ -2,12 +2,15 @@ import * as cartService from "@/services/cart.service";
 
 import { Route } from "./+types";
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const productId = formData.get("productId");
+  const cookies = request.headers.get("cookie") || "";
 
   try {
-    const updatedCart = await cartService.removeCartItem(Number(productId));
+    const updatedCart = await cartService.removeCartItem(Number(productId), {
+      cookies,
+    });
 
     return Response.json({
       success: true,

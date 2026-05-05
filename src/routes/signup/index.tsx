@@ -7,7 +7,7 @@ import { Button, Container, InputField, Section } from "@/components/ui";
 
 import { Route } from "./+types";
 
-export { clientAction } from "./signup-action";
+export { action } from "./signup-action";
 
 const signupFormSchema = z
   .object({

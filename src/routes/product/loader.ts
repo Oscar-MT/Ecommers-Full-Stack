@@ -2,7 +2,7 @@ import { getProductById } from "@/services/product.service";
 
 import { Route } from "./+types";
 
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const { id } = params;
 
   const product = await getProductById(Number(id));

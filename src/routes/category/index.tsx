@@ -7,7 +7,7 @@ import { Route } from "./+types";
 import { PriceFilter } from "./components/price-filter";
 import { ProductCard } from "./components/product-card";
 
-export { clientLoader } from "./loader";
+export { loader } from "./loader";
 
 export default function Category({ loaderData }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -16,7 +16,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { createOrder } from "@/services/order.service";
 
-import { clientLoader as rootLoader } from "../root/loader";
+import { loader as rootLoader } from "../root/loader";
 
 const countryOptions = [
   { value: "AR", label: "Argentina" },

@@ -6,9 +6,9 @@ import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
 
 import { Route } from "./+types";
-import { clientLoader as rootLoader } from "../root/loader";
+import { loader as rootLoader } from "../root/loader";
 
-export { clientLoader } from "./loader";
+export { loader } from "./loader";
 
 export default function Product({ loaderData }: Route.ComponentProps) {
   const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;

@@ -9,7 +9,7 @@ function isValidCategorySlug(slug: string | undefined): boolean {
   return slug !== undefined && validSlugs.includes(slug);
 }
 
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const { category: slug } = params;
 
   if (!isValidCategorySlug(slug)) {

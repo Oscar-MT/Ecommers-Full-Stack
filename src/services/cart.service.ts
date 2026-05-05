@@ -1,6 +1,10 @@
 import { API_URL } from "@/constants/index";
 import { Cart } from "@/models/cart.model";
 
+type RequestContext = {
+  cookies?: string;
+};
+
 /**
  * Fetches the authenticated user's current cart from the API.
  *
@@ -10,10 +14,13 @@ import { Cart } from "@/models/cart.model";
  * @returns A promise that resolves with the current cart state.
  * @throws {Error} If the API response is not successful.
  */
-export async function getCart(): Promise<Cart> {
+export async function getCart({ cookies }: RequestContext): Promise<Cart> {
   const response = await fetch(`${API_URL}/api/cart`, {
     method: "GET",
-    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
+    },
   });
 
   const { data, error } = await response.json();
@@ -36,12 +43,15 @@ export async function getCart(): Promise<Cart> {
  */
 export async function updateCartItem(
   productId: number,
-  quantity: number
+  quantity: number,
+  { cookies }: RequestContext
 ): Promise<Cart> {
   const response = await fetch(`${API_URL}/api/cart/items/${productId}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
+    },
     body: JSON.stringify({ quantity }),
   });
 
@@ -59,11 +69,16 @@ export async function updateCartItem(
  * @returns A promise that resolves with the updated cart after removal.
  * @throws {Error} If the API response is not successful.
  */
-export async function removeCartItem(productId: number): Promise<Cart> {
+export async function removeCartItem(
+  productId: number,
+  { cookies }: RequestContext
+): Promise<Cart> {
   const res = await fetch(`${API_URL}/api/cart/items/${productId}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
+    },
   });
 
   const { data, error } = await res.json();
@@ -78,10 +93,13 @@ export async function removeCartItem(productId: number): Promise<Cart> {
  * @returns A promise that resolves when the cart has been cleared.
  * @throws {Error} If the API response is not successful.
  */
-export async function clearCart(): Promise<void> {
+export async function clearCart({ cookies }: RequestContext): Promise<void> {
   const response = await fetch(`${API_URL}/api/cart/clear`, {
     method: "POST",
-    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookies ? { Cookie: cookies } : {}),
+    },
   });
 
   if (!response.ok) {

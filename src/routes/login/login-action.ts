@@ -4,14 +4,21 @@ import * as authService from "@/services/auth.service";
 
 import { Route } from "./+types";
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function action({ request }: Route.ActionArgs) {
+  const cookies = request.headers.get("cookie") || "";
   const formData = await request.formData();
   const email = formData.get("email");
   const password = formData.get("password");
 
   try {
-    await authService.login(String(email), String(password));
-    return redirect("/");
+    const { setCookie } = await authService.login(
+      String(email),
+      String(password),
+      { cookies }
+    );
+    return redirect("/", {
+      headers: setCookie ? { "Set-Cookie": setCookie } : undefined,
+    });
   } catch (error) {
     return {
       success: false,
