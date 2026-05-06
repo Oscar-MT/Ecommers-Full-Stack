@@ -1,26 +1,15 @@
-import { API_URL } from "@/constants";
+import { query } from "@/db";
 import { Category } from "@/models/category.model";
 
 /**
  * Fetches all categories from the backend API.
  * @returns A promise that resolves to an array of categories.
  */
+
 export async function getAllCategories(): Promise<Category[]> {
-  const response = await fetch(`${API_URL}/api/categories`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-  });
+  const result = await query<Category>("SELECT * FROM categories");
 
-  if (!response.ok) {
-    throw new Error("Error al obtener las categorías");
-  }
-
-  const { data: categories }: { data: Category[] } = await response.json();
-
-  return categories || [];
+  return result.rows;
 }
 
 /**
