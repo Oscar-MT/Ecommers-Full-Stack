@@ -7,6 +7,7 @@ interface Env {
   SESSION_SECRET: string;
   SESSION_NAME: string;
   SESSION_MAX_AGE_HOURS: number;
+  NODE_ENV: string;
 }
 
 const env: Env = {
@@ -15,6 +16,7 @@ const env: Env = {
   SESSION_SECRET: process.env["SESSION_SECRET"]!,
   SESSION_NAME: process.env["SESSION_NAME"] || "sessionId",
   SESSION_MAX_AGE_HOURS: Number(process.env["SESSION_MAX_AGE_HOURS"]) || 24,
+  NODE_ENV: process.env["NODE_ENV"] || "development",
 };
 
 // Validate environment variables that do not have a default value
