@@ -51,7 +51,7 @@ export default [
       },
       {
         path: "/logout",
-        file: "./routes/logout/logout-action.ts",
+        file: "./routes/logout/index.ts",
       },
       {
         path: "*",
