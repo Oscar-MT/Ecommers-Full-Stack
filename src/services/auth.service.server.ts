@@ -3,7 +3,6 @@ import bcrypt from "bcryptjs";
 import { query } from "@/db/index";
 import { User } from "@/models/user.model";
 
-
 const INVALID_CREDENTIALS_ERROR = "Email o contraseña incorrectos.";
 
 type UserWithPassword = User & {

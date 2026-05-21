@@ -1,4 +1,5 @@
-import * as cartService from "@/services/cart.service";
+import * as cartService from "@/services/cart.service.server";
+import { commitSession, getSession } from "@/sessions.server";
 
 import { Route } from "./+types";
 
@@ -6,17 +7,31 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const productId = Number(formData.get("productId"));
   const quantity = Number(formData.get("quantity"));
-  const cookies = request.headers.get("cookie") || "";
+
+  const session = await getSession(request.headers.get("Cookie"));
+  const userId = session.get("userId");
+  const cartId = session.get("cartId");
 
   try {
-    const updateCart = await cartService.updateCartItem(productId, quantity, {
-      cookies,
+    const updateCart = await cartService.updateCartItem({
+      userId,
+      cartId,
+      productId,
+      quantity,
     });
 
-    return Response.json({
-      success: true,
-      cart: updateCart,
-    });
+    // si el cartId de la sesion no estaba seteado, actualizar la sesion
+    if (updateCart?.id && !cartId) {
+      session.set("cartId", updateCart.id);
+    }
+
+    return Response.json(
+      {
+        success: true,
+        cart: updateCart,
+      },
+      { headers: { "Set-Cookie": await commitSession(session) } }
+    );
   } catch (error) {
     return Response.json(
       {
