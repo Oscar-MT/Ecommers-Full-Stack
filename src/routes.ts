@@ -42,6 +42,10 @@ export default [
         file: "./routes/order-confirmation/index.tsx",
       },
       {
+        path: "/profile/update",
+        file: "./routes/profile/index.tsx",
+      },
+      {
         path: "/login",
         file: "./routes/login/index.tsx",
       },
