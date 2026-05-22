@@ -57,9 +57,10 @@ async function getHydratedCart(cartId: number) {
     return null;
   }
 
-  const itemCart = await query("SELECT * FROM cart_items WHERE cart_id = $1", [
-    cartId,
-  ]);
+  const itemCart = await query(
+    "SELECT * FROM cart_items JOIN products ON cart_items.product_id = products.id WHERE cart_id = $1",
+    [cartId]
+  );
 
   const items = itemCart.rows;
   let itemCount = 0;
@@ -67,7 +68,7 @@ async function getHydratedCart(cartId: number) {
 
   for (const item of items) {
     itemCount += item.quantity;
-    grandTotal += item.lineTotal;
+    grandTotal += item.quantity * item.price;
   }
 
   return {
@@ -92,7 +93,8 @@ export async function getOrCreateCart({
     return null;
   }
 
-  return await getHydratedCart(cart.id);
+  const hydratedCart = await getHydratedCart(cart.id);
+  return hydratedCart;
 }
 
 export async function updateCartItem({
