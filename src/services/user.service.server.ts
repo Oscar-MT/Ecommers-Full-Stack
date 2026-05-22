@@ -17,7 +17,7 @@ export async function updateProfile(
     throw new Error("Usuario no existe.");
   }
 
-  if (input.email && user.email !== input.email) {
+  if (input.email !== undefined && user.email !== input.email) {
     const { rows: emailRows } = await query(
       "SELECT id FROM users WHERE email = $1",
       [input.email]
@@ -28,19 +28,45 @@ export async function updateProfile(
     }
   }
 
-  let hashedPassword;
+  const setClauses: string[] = [];
+  const values: unknown[] = [];
 
-  if (input.password) {
-    hashedPassword = await bcrypt.hash(input.password, 10);
+  if (input.email !== undefined && user.email !== input.email) {
+    values.push(input.email); //values = ["nuevo_email"]
+    setClauses.push(`email = $${values.length}`); // setClauses = ["email = $1"]
   }
 
+  if (input.password) {
+    const hashedPassword = await bcrypt.hash(input.password, 10);
+
+    values.push(hashedPassword); //values = ["nuevo_email", "hashed_password"]
+    setClauses.push(`password = $${values.length}`); // setClauses = ["email = $1", "password = $2"]
+  }
+
+  // No se han proporcionado cambios, devolver el usuario sin actualizar
+  if (setClauses.length === 0) {
+    return {
+      id: user.id,
+      email: user.email,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+  }
+
+  // Agregar el ID del usuario al final de los valores para la cláusula WHERE
+  values.push(user.id);
+
+  // Query actualiza dinámicamente solo los campos que se han modificado
   const { rows: updatedUserRows } = await query<User>(
-    "UPDATE users SET email = $1, password = $2 WHERE id = $3",
-    [input.email, hashedPassword, user.id]
+    `UPDATE users SET ${setClauses.join(", ")} WHERE id = $${
+      values.length
+    } RETURNING id, email, created_at, updated_at`,
+    values
   );
 
   const updatedUser = updatedUserRows[0];
 
+  // Devolver el usuario actualizado
   return {
     id: updatedUser.id,
     email: updatedUser.email,
