@@ -14,7 +14,9 @@ export default function AuthNav() {
           <ul className="flex items-center gap-4">
             {user ? (
               <>
-                <li>Bienvenido {user.email}</li>
+                <li>
+                  <Link to="/profile/update">Bienvenido {user.email}</Link>
+                </li>
                 <li>
                   <Form method="post" action="/logout">
                     <Button variant="ghost" className="text-white">
