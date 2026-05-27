@@ -1,6 +1,12 @@
+\restrict dbmate
+
+-- Dumped from database version 18.3
+-- Dumped by pg_dump version 18.3
+
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -131,8 +137,6 @@ CREATE TABLE public.order_items (
     line_total integer NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT order_items_line_total_check CHECK ((line_total >= 0)),
-    CONSTRAINT order_items_price_check CHECK ((price > 0)),
     CONSTRAINT order_items_quantity_check CHECK ((quantity > 0))
 );
 
@@ -166,11 +170,10 @@ CREATE TABLE public.orders (
     user_id integer,
     email text NOT NULL,
     shipping_info jsonb NOT NULL,
-    status character varying(50) DEFAULT 'pending'::character varying NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
     total integer NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT orders_total_check CHECK ((total >= 0))
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -482,7 +485,7 @@ ALTER TABLE ONLY public.order_items
 --
 
 ALTER TABLE ONLY public.order_items
-    ADD CONSTRAINT order_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE RESTRICT;
+    ADD CONSTRAINT order_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
 
 
 --
@@ -505,6 +508,8 @@ ALTER TABLE ONLY public.products
 -- PostgreSQL database dump complete
 --
 
+\unrestrict dbmate
+
 
 --
 -- Dbmate schema migrations
@@ -516,4 +521,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20250930011032'),
     ('20251001221842'),
     ('20260304010914'),
+    ('20260320233436'),
     ('20260420032303');
