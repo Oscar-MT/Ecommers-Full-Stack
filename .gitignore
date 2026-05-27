@@ -26,3 +26,5 @@ dist-ssr
 
 # avoid router config
 .react-router/
+
+/generated/prisma
