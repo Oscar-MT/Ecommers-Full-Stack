@@ -7,105 +7,120 @@ datasource db {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model cart_items {
-  id         Int      @id @default(autoincrement())
-  cart_id    Int
-  product_id Int
-  quantity   Int
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  updated_at DateTime @default(now()) @db.Timestamptz(6)
-  carts      carts    @relation(fields: [cart_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_cart")
-  products   products @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_product")
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int      @map("cart_id")
+  productId Int      @map("product_id")
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_cart")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_product")
 
-  @@unique([cart_id, product_id], map: "unique_cart_product")
+  @@unique([cartId, productId], map: "unique_cart_product")
+  @@map("cart_items")
 }
 
-model carts {
-  id         Int          @id @default(autoincrement())
-  user_id    Int?
-  created_at DateTime     @default(now()) @db.Timestamptz(6)
-  updated_at DateTime     @default(now()) @db.Timestamptz(6)
-  cart_items cart_items[]
-  users      users?       @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_carts_user")
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int?       @map("user_id")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items     CartItem[]
+  user      User?      @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "fk_carts_user")
+
+  @@map("carts")
 }
 
-model categories {
-  id          Int        @id @default(autoincrement())
+model Category {
+  id          Int       @id @default(autoincrement())
   title       String
-  slug        String     @unique
-  img_src     String
+  slug        String    @unique
+  imgSrc      String    @map("img_src")
   alt         String
   description String
-  created_at  DateTime?  @default(now()) @db.Timestamptz(6)
-  updated_at  DateTime?  @default(now()) @db.Timestamptz(6)
-  products    products[]
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  products    Product[]
+
+  @@map("categories")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model order_items {
-  id         Int      @id @default(autoincrement())
-  order_id   Int
-  product_id Int
-  title      String
-  img_src    String?
-  quantity   Int
-  price      Int
-  line_total Int
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  updated_at DateTime @default(now()) @db.Timestamptz(6)
-  orders     orders   @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  products   products @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  productId Int      @map("product_id")
+  title     String
+  imgSrc    String?  @map("img_src")
+  quantity  Int
+  price     Int
+  lineTotal Int      @map("line_total")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([order_id, product_id])
+  @@unique([orderId, productId], map: "order_items_order_id_product_id_key")
+  @@map("order_items")
 }
 
-model orders {
-  id            Int           @id @default(autoincrement())
-  user_id       Int?
-  email         String
-  shipping_info Json
-  status        String        @default("pending")
-  total         Int
-  created_at    DateTime      @default(now()) @db.Timestamptz(6)
-  updated_at    DateTime      @default(now()) @db.Timestamptz(6)
-  order_items   order_items[]
-  users         users?        @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+model Order {
+  id           Int         @id @default(autoincrement())
+  userId       Int?        @map("user_id")
+  email        String
+  shippingInfo Json        @map("shipping_info")
+  status       String      @default("pending")
+  total        Int
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items        OrderItem[]
+  user         User?       @relation(fields: [userId], references: [id], onUpdate: NoAction)
+
+  @@map("orders")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model products {
-  id          Int           @id @default(autoincrement())
+model Product {
+  id          Int         @id @default(autoincrement())
   title       String
-  img_src     String
+  imgSrc      String      @map("img_src")
   price       Int
   description String
-  category_id Int
+  categoryId  Int         @map("category_id")
   features    Json?
-  created_at  DateTime?     @default(now()) @db.Timestamptz(6)
-  updated_at  DateTime?     @default(now()) @db.Timestamptz(6)
-  cart_items  cart_items[]
-  order_items order_items[]
-  categories  categories    @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+  createdAt   DateTime?   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime?   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+  category    Category    @relation(fields: [categoryId], references: [id], onUpdate: NoAction)
+
+  @@map("products")
 }
 
-model schema_migrations {
+model SchemaMigration {
   version String @id @db.VarChar
+
+  @@map("schema_migrations")
 }
 
-model sessions {
+model Session {
   sid    String   @id
   sess   Json
   expire DateTime @db.Timestamptz(6)
 
   @@index([expire], map: "idx_session_expire")
+  @@map("sessions")
 }
 
-model users {
-  id         Int       @id @default(autoincrement())
-  email      String    @unique
-  password   String
-  created_at DateTime? @default(now()) @db.Timestamptz(6)
-  updated_at DateTime? @default(now()) @db.Timestamptz(6)
-  carts      carts[]
-  orders     orders[]
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  carts     Cart[]
+  orders    Order[]
+
+  @@map("users")
 }
