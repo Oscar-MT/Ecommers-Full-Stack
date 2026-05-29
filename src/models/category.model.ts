@@ -5,6 +5,6 @@ export interface Category {
   imgSrc: string;
   alt: string;
   description: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

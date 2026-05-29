@@ -6,8 +6,8 @@ export interface Product {
   description: string;
   categoryId: number;
   features: string[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export type ProductsByCategoryResponse = {
