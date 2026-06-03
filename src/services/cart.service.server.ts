@@ -1,83 +1,112 @@
-import { query } from "@/db";
+import { prisma } from "@/db/prisma.server";
+import { Cart } from "@/models/cart.model";
+
+import type {
+  Cart as PrismaCart,
+  CartItem as PrismaCartItem,
+  Product as PrismaProduct,
+} from "@prisma/client";
 
 async function findOrCreateCart(userId?: number, cartId?: number) {
   if (cartId) {
-    const result = await query("SELECT * FROM carts WHERE id = $1", [cartId]);
+    const cart = await prisma.cart.findUnique({
+      where: { id: cartId },
+    });
 
-    if (result.rows[0]) {
-      return result.rows[0];
-    }
+    if (cart) return cart;
   }
 
   if (userId) {
-    const result = await query("SELECT * FROM carts WHERE user_id = $1", [
-      userId,
-    ]);
+    const cart = await prisma.cart.findFirst({
+      where: { userId: userId },
+    });
 
-    if (result.rows[0]) {
-      return result.rows[0];
-    }
+    if (cart) return cart;
   }
+  // si ninguno se encuentra crear el carrito
+  const newCart = await prisma.cart.create({
+    data: {
+      userId: userId || null,
+    },
+  });
 
-  const result = await query(
-    "INSERT INTO carts (user_id) VALUES ($1) RETURNING *",
-    [userId]
-  );
-
-  return result.rows[0];
+  return newCart;
 }
 
 async function findCart(userId?: number, cartId?: number) {
   if (cartId) {
-    const result = await query("SELECT * FROM carts WHERE id = $1", [cartId]);
+    const cart = await prisma.cart.findUnique({
+      where: { id: cartId },
+    });
 
-    if (result.rows[0]) {
-      return result.rows[0];
-    }
+    if (cart) return cart;
   }
 
   if (userId) {
-    const result = await query("SELECT * FROM carts WHERE user_id = $1", [
-      userId,
-    ]);
+    const cart = await prisma.cart.findFirst({
+      where: { userId: userId },
+    });
 
-    if (result.rows[0]) {
-      return result.rows[0];
-    }
+    if (cart) return cart;
   }
 
   return null;
 }
 
-async function getHydratedCart(cartId: number) {
-  const cartResult = await query("SELECT * FROM carts WHERE id = $1", [cartId]);
-  const cart = cartResult.rows[0];
+async function findCartWithItems(cartId: number) {
+  return prisma.cart.findUnique({
+    where: { id: cartId },
+    include: {
+      items: {
+        include: {
+          product: true,
+        },
+        orderBy: { id: "asc" },
+      },
+    },
+  });
+}
 
-  if (!cart) {
-    return null;
-  }
+type CartWithItems = PrismaCart & {
+  items: Array<PrismaCartItem & { product: PrismaProduct }>;
+};
 
-  const itemCart = await query(
-    "SELECT * FROM cart_items JOIN products ON cart_items.product_id = products.id WHERE cart_id = $1",
-    [cartId]
+function mapHydratedCart(cart: CartWithItems): Cart {
+  const items = cart.items.map((item) => {
+    const lineTotal = item.quantity * item.product.price;
+
+    return {
+      productId: item.productId,
+      title: item.product.title,
+      imgSrc: item.product.imgSrc,
+      quantity: item.quantity,
+      price: item.product.price,
+      lineTotal,
+    };
+  });
+
+  const totals = items.reduce(
+    (acc, item) => {
+      acc.itemCount += item.quantity;
+      acc.grandTotal += item.lineTotal;
+      return acc;
+    },
+    { itemCount: 0, grandTotal: 0 }
   );
-
-  const items = itemCart.rows;
-  let itemCount = 0;
-  let grandTotal = 0;
-
-  for (const item of items) {
-    itemCount += item.quantity;
-    grandTotal += item.quantity * item.price;
-  }
 
   return {
     id: cart.id,
     items,
-    totals: { itemCount, grandTotal },
+    totals,
     createdAt: cart.createdAt,
     updatedAt: cart.updatedAt,
   };
+}
+
+async function getHydratedCart(cartId: number) {
+  const cart = await findCartWithItems(cartId);
+
+  return cart ? mapHydratedCart(cart) : null;
 }
 
 export async function getOrCreateCart({
@@ -87,14 +116,30 @@ export async function getOrCreateCart({
   userId?: number;
   cartId?: number;
 }) {
-  const cart = await findOrCreateCart(userId, cartId);
+  try {
+    const cart = await findOrCreateCart(userId, cartId);
 
-  if (!cart) {
-    return null;
+    if (!cart) {
+      return null;
+    }
+
+    const hydratedCart = await getHydratedCart(cart.id);
+
+    console.log("[cart.service] Cart loaded with Prisma", {
+      cartId: cart.id,
+      userId,
+      itemCount: hydratedCart?.totals.itemCount ?? 0,
+    });
+
+    return hydratedCart;
+  } catch (error) {
+    console.error("[cart.service] Error loading or creating cart", {
+      userId,
+      cartId,
+      error,
+    });
+    throw new Error("Error al obtener el carrito");
   }
-
-  const hydratedCart = await getHydratedCart(cart.id);
-  return hydratedCart;
 }
 
 export async function updateCartItem({
@@ -108,22 +153,59 @@ export async function updateCartItem({
   productId: number;
   quantity: number;
 }) {
-  const productResult = await query("SELECT * FROM products WHERE id = $1", [
-    productId,
-  ]);
+  try {
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
 
-  if (!productResult.rows[0]) {
-    return null;
+    if (!product) {
+      console.log("[cart.service] Product not found for cart update", {
+        productId,
+      });
+
+      return null;
+    }
+
+    const cart = await findOrCreateCart(userId, cartId);
+
+    await prisma.cartItem.upsert({
+      where: {
+        cartId_productId: {
+          cartId: cart.id,
+          productId,
+        },
+      },
+      create: {
+        cartId: cart.id,
+        productId,
+        quantity,
+      },
+      update: {
+        quantity,
+        updatedAt: new Date(),
+      },
+    });
+
+    const hydratedCart = await getHydratedCart(cart.id);
+
+    console.log("[cart.service] Cart item updated with Prisma", {
+      cartId: cart.id,
+      productId,
+      quantity,
+    });
+
+    return hydratedCart;
+  } catch (error) {
+    console.error("[cart.service] Error updating cart item", {
+      userId,
+      cartId,
+      productId,
+      quantity,
+      error,
+    });
+    throw new Error("Error al actualizar el carrito");
   }
-
-  const cart = await findOrCreateCart(userId, cartId);
-
-  await query(
-    "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES ($1, $2, $3) ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity = $3, updated_at = NOW() RETURNING *",
-    [cart.id, productId, quantity]
-  );
-
-  return await getHydratedCart(cart.id);
 }
 
 export async function removeCartItem({
@@ -135,18 +217,37 @@ export async function removeCartItem({
   cartId?: number;
   productId: number;
 }) {
-  const cart = await findCart(userId, cartId);
+  try {
+    const cart = await findCart(userId, cartId);
 
-  if (!cart) {
-    return null;
+    if (!cart) {
+      return null;
+    }
+
+    await prisma.cartItem.deleteMany({
+      where: {
+        cartId: cart.id,
+        productId,
+      },
+    });
+
+    const hydratedCart = await getHydratedCart(cart.id);
+
+    console.log("[cart.service] Cart item removed with Prisma", {
+      cartId: cart.id,
+      productId,
+    });
+
+    return hydratedCart;
+  } catch (error) {
+    console.error("[cart.service] Error removing cart item", {
+      userId,
+      cartId,
+      productId,
+      error,
+    });
+    throw new Error("Error al eliminar el item del carrito");
   }
-
-  await query("DELETE FROM cart_items WHERE cart_id = $1 AND product_id = $2", [
-    cart.id,
-    productId,
-  ]);
-
-  return await getHydratedCart(cart.id);
 }
 
 export async function clearCart({
@@ -156,13 +257,30 @@ export async function clearCart({
   userId?: number;
   cartId?: number;
 }) {
-  const cart = await findCart(userId, cartId);
+  try {
+    const cart = await findCart(userId, cartId);
 
-  if (!cart) {
-    return null;
+    if (!cart) {
+      return null;
+    }
+
+    await prisma.cartItem.deleteMany({
+      where: { cartId: cart.id },
+    });
+
+    const hydratedCart = await getHydratedCart(cart.id);
+
+    console.log("[cart.service] Cart cleared with Prisma", {
+      cartId: cart.id,
+    });
+
+    return hydratedCart;
+  } catch (error) {
+    console.error("[cart.service] Error clearing cart", {
+      userId,
+      cartId,
+      error,
+    });
+    throw new Error("Error al vaciar el carrito");
   }
-
-  await query("DELETE FROM cart_items WHERE cart_id = $1", [cart.id]);
-
-  return await getHydratedCart(cart.id);
 }
