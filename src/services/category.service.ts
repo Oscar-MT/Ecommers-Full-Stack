@@ -1,4 +1,4 @@
-import { query } from "@/db";
+import { prisma } from "@/db/prisma.server";
 import { Category } from "@/models/category.model";
 
 /**
@@ -7,9 +7,20 @@ import { Category } from "@/models/category.model";
  */
 
 export async function getAllCategories(): Promise<Category[]> {
-  const result = await query<Category>("SELECT * FROM categories");
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: { id: "asc" },
+    });
 
-  return result.rows;
+    console.log("[category.service] Categories loaded with Prisma", {
+      count: categories.length,
+    });
+
+    return categories;
+  } catch (error) {
+    console.error("[category.service] Error loading categories", error);
+    throw new Error("Error al obtener las categorías");
+  }
 }
 
 /**
@@ -20,9 +31,22 @@ export async function getAllCategories(): Promise<Category[]> {
 export async function getCategoryBySlug(
   slug: string
 ): Promise<Category | null> {
-  const categories = await getAllCategories();
+  try {
+    const category = await prisma.category.findUnique({
+      where: { slug },
+    });
 
-  const category = categories.find((cat) => cat.slug === slug);
+    console.log("[category.service] Category loaded with Prisma", {
+      slug,
+      found: Boolean(category),
+    });
 
-  return category || null;
+    return category;
+  } catch (error) {
+    console.error("[category.service] Error loading category by slug", {
+      slug,
+      error,
+    });
+    throw new Error("Error al obtener la categoría");
+  }
 }
