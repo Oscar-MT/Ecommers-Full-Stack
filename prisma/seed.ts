@@ -256,8 +256,7 @@ const products = [
     title: "Sticker VS Code",
     imgSrc: "/images/stickers/sticker-vscode.png",
     price: 249,
-    description:
-      "El elegante logo del editor favorito de los desarrolladores.",
+    description: "El elegante logo del editor favorito de los desarrolladores.",
     categoryId: 3,
     features: [
       "Vinilo de alta calidad resistente al agua",
@@ -301,7 +300,8 @@ const products = [
     title: "Taza JavaScript",
     imgSrc: "/images/tazas/taza-js.png",
     price: 1499,
-    description: "Disfruta tu café mientras programas con el logo de JavaScript.",
+    description:
+      "Disfruta tu café mientras programas con el logo de JavaScript.",
     categoryId: 2,
     features: [
       "Cerámica de alta calidad",
