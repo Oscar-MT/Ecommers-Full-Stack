@@ -1,13 +1,16 @@
 import bcrypt from "bcryptjs";
 
-import { query } from "@/db/index";
+import { prisma } from "@/db/prisma.server";
 import { User } from "@/models/user.model";
 
 const INVALID_CREDENTIALS_ERROR = "Email o contraseña incorrectos.";
 
-type UserWithPassword = User & {
-  password: string;
-};
+const publicUserSelect = {
+  id: true,
+  email: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 export async function getCurrentUser(
   userId: number | undefined
@@ -16,55 +19,105 @@ export async function getCurrentUser(
     return null;
   }
 
-  const { rows } = await query<User>(
-    "SELECT id, email, created_at, updated_at FROM users WHERE id = $1",
-    [userId]
-  );
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: publicUserSelect,
+    });
 
-  return rows[0] ?? null;
+    console.log("[auth.service] Current user loaded with Prisma", {
+      userId,
+      found: Boolean(user),
+    });
+
+    return user;
+  } catch (error) {
+    console.error("[auth.service] Error loading current user with Prisma", {
+      userId,
+      error,
+    });
+    throw new Error("Error al obtener el usuario actual");
+  }
 }
 
 export async function login(email: string, password: string): Promise<User> {
-  const { rows } = await query<UserWithPassword>(
-    "SELECT * FROM users WHERE email = $1",
-    [email]
-  );
-  const user = rows[0];
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+    });
 
-  if (!user) {
+    if (!user) {
+      throw new Error(INVALID_CREDENTIALS_ERROR);
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password);
+
+    if (!isValidPassword) {
+      throw new Error(INVALID_CREDENTIALS_ERROR);
+    }
+
+    console.log("[auth.service] User logged in with Prisma", {
+      userId: user.id,
+      email: user.email,
+    });
+
+    return {
+      id: user.id,
+      email: user.email,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+  } catch (error) {
+    console.error("[auth.service] Error logging in with Prisma", {
+      email,
+      error,
+    });
+
+    if (error instanceof Error) {
+      throw error;
+    }
+
     throw new Error(INVALID_CREDENTIALS_ERROR);
   }
-
-  const isValidPassword = await bcrypt.compare(password, user.password);
-
-  if (!isValidPassword) {
-    throw new Error(INVALID_CREDENTIALS_ERROR);
-  }
-
-  return removePassword(user);
 }
 
 export async function signup(email: string, password: string): Promise<User> {
-  const { rows } = await query("SELECT id FROM users WHERE email = $1", [
-    email,
-  ]);
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
 
-  if (rows[0]) {
-    throw new Error("El correo electrónico ya está registrado.");
+    if (existingUser) {
+      throw new Error("El correo electrónico ya está registrado.");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = await prisma.user.create({
+      data: {
+        email,
+        password: hashedPassword,
+      },
+      select: publicUserSelect,
+    });
+
+    console.log("[auth.service] User signed up with Prisma", {
+      userId: newUser.id,
+      email: newUser.email,
+    });
+
+    return newUser;
+  } catch (error) {
+    console.error("[auth.service] Error signing up with Prisma", {
+      email,
+      error,
+    });
+
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new Error("Error al registrar el usuario");
   }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const newUser = await query<User>(
-    "INSERT INTO users (email,password) VALUES ($1,$2) RETURNING id, email, created_at, updated_at",
-    [email, hashedPassword]
-  );
-
-  return newUser.rows[0];
-}
-
-function removePassword(user: UserWithPassword): User {
-  const { password: _password, ...safeUser } = user;
-
-  return safeUser;
 }
