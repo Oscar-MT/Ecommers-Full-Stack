@@ -1,44 +1,34 @@
 import { redirect } from "react-router";
 
+import * as cartService from "@/services/cart.service.server";
 import { createOrder } from "@/services/order.service.server";
 import { commitSession, getSession } from "@/sessions.server";
 
 import { Route } from "./+types";
 
-export async function action({ request }: Route.ActionArgs) {
-  if (request.method !== "POST") {
-    return { error: "Metodo no permitido" };
-  }
+import { CheckoutSchema } from "./index";
 
-  const formData = await request.formData();
+export async function action({ request }: Route.ActionArgs) {
   const session = await getSession(request.headers.get("Cookie"));
+
   const userId = Number(session.get("userId"));
   const cartId = Number(session.get("cartId"));
 
-  if (!cartId) {
-    return { error: "Carrito no encontrado" };
-  }
+  const cart = await cartService.getOrCreateCart({ userId, cartId });
+
+  const formData = await request.formData();
 
   const email = String(formData.get("email") || "");
+  const checkoutData = CheckoutSchema.parse(
+    Object.fromEntries(formData.entries())
+  );
 
   if (!userId && !email) {
     return { error: "Email es requerido para checkout sin autenticación" };
   }
 
   try {
-    const shippingInfo = {
-      firstName: formData.get("firstName"),
-      lastName: formData.get("lastName"),
-      company: formData.get("company") || null,
-      address: formData.get("address"),
-      city: formData.get("city"),
-      country: formData.get("country"),
-      state: formData.get("state"),
-      postalCode: formData.get("postalCode"),
-      phone: formData.get("phone"),
-    };
-
-    const order = await createOrder({ userId, cartId, email, shippingInfo });
+    const order = await createOrder(userId || null, email, checkoutData, cart?.totals.grandTotal || 0);
 
     session.set("cartId", undefined);
 

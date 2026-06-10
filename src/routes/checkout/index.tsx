@@ -44,7 +44,7 @@ const countryOptions = [
   { value: "VE", label: "Venezuela" },
 ];
 
-const CheckoutSchema = z.object({
+export const CheckoutSchema = z.object({
   email: z
     .string()
     .min(1, "El correo electrónico es requerido")
@@ -73,7 +73,7 @@ const CheckoutSchema = z.object({
     .length(12, "Número de teléfono invalido"),
 });
 
-type CheckoutFormData = z.infer<typeof CheckoutSchema>;
+export type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
 export default function Checkout({ actionData }: Route.ComponentProps) {
   const submit = useSubmit();
