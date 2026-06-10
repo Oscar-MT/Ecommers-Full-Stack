@@ -28,7 +28,12 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    const order = await createOrder(userId || null, email, checkoutData, cart?.totals.grandTotal || 0);
+    const order = await createOrder(
+      userId || null,
+      email,
+      checkoutData,
+      cart?.totals.grandTotal || 0
+    );
 
     session.set("cartId", undefined);
 
