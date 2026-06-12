@@ -5,6 +5,8 @@ import { prisma } from "@/db/prisma.server";
 
 import { getCurrentUser, login, signup } from "./auth.service.server";
 
+import type { MockedFunction } from "vitest";
+
 vi.mock("bcryptjs", () => ({
   default: {
     compare: vi.fn(),
@@ -23,8 +25,12 @@ vi.mock("@/db/prisma.server", () => ({
 
 const mockedFindUnique = vi.mocked(prisma.user.findUnique);
 const mockedCreate = vi.mocked(prisma.user.create);
-const mockedCompare = vi.mocked(bcrypt.compare);
-const mockedHash = vi.mocked(bcrypt.hash);
+const mockedCompare = bcrypt.compare as unknown as MockedFunction<
+  (password: string, hash: string) => Promise<boolean>
+>;
+const mockedHash = bcrypt.hash as unknown as MockedFunction<
+  (password: string, salt: number) => Promise<string>
+>;
 
 const now = new Date("2026-06-11T10:00:00.000Z");
 
