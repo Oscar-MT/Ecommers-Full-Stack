@@ -21,5 +21,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "prisma.config.ts", "db/**/*.ts"]
+  "include": [
+    "vite.config.ts",
+    "prisma.config.ts",
+    "db/**/*.ts",
+    "playwright.config.ts"
+  ]
 }
