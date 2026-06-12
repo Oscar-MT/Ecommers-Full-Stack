@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test("test", async ({ page }) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto("/");
   await page.getByRole("menuitem", { name: "Polos" }).click();
-  await page.getByRole("link", { name: "Polo JavaScript Polo" }).click();
+  await page.getByRole("link", { name: /Polo JavaScript/ }).click();
   await page.getByRole("button", { name: "Agregar al Carrito" }).click();
   await page.getByRole("link", { name: "Carrito de compras" }).click();
   await page.getByRole("link", { name: "Continuar Compra" }).click();

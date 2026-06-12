@@ -21,6 +21,8 @@
     "prisma:seed": "prisma db seed",
     "test": "vitest",
     "e2e": "playwright test",
+    "e2e:setup": "createdb fullstock_test || true",
+    "e2e:db:reset": "tsx e2e/setup-db.ts",
     "e2e:ui": "playwright test --ui",
     "e2e:codegen": "playwright codegen"
   },
