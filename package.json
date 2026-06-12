@@ -19,7 +19,10 @@
     "prisma:migrate:status": "prisma migrate status",
     "prisma:migrate:reset": "prisma migrate reset",
     "prisma:seed": "prisma db seed",
-    "test": "vitest"
+    "test": "vitest",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:codegen": "playwright codegen"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -46,6 +49,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.60.0",
     "@react-router/dev": "^7.14.2",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.19.19",
