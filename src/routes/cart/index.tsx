@@ -1,12 +1,15 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useFetcher, useRouteLoaderData } from "react-router";
 
 import { Button, Container, Section } from "@/components/ui";
-import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 
+import { loader as rootLoader } from "../root/loader";
+
 export default function Cart() {
-  const { cart, updateCartItem, removeCartItem } = useCart();
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
+
+  const fetcher = useFetcher();
 
   return (
     <Section>
@@ -30,41 +33,60 @@ export default function Cart() {
               <div className="flex-grow flex flex-col justify-between">
                 <div className="flex gap-4 justify-between items-center">
                   <h2 className="text-3.5 leading-5">{item.title}</h2>
-                  <Button
-                    size="sm-icon"
-                    variant="outline"
-                    onClick={() => removeCartItem(item.productId)}
-                  >
-                    <Trash2 />
-                  </Button>
+                  <fetcher.Form method="post" action="/cart/remove-item">
+                    <input
+                      type="hidden"
+                      name="productId"
+                      value={item.productId}
+                    />
+                    <Button type="submit" size="sm-icon" variant="outline">
+                      <Trash2 />
+                    </Button>
+                  </fetcher.Form>
                 </div>
                 <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                   <p className="text-3.5 leading-5 font-medium">
                     {formatPrice(item.price)}
                   </p>
                   <div className="flex gap-4 items-center">
-                    <Button
-                      onClick={() =>
-                        updateCartItem(item.productId, item.quantity - 1)
-                      }
-                      variant="outline"
-                      size="sm-icon"
-                      disabled={item.quantity === 1}
-                    >
-                      <Minus />
-                    </Button>
+                    <fetcher.Form method="post" action="/cart/update-item">
+                      <input
+                        type="hidden"
+                        name="productId"
+                        value={item.productId}
+                      />
+                      <input
+                        type="hidden"
+                        name="quantity"
+                        value={item.quantity - 1}
+                      />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="sm-icon"
+                        disabled={item.quantity === 1}
+                      >
+                        <Minus />
+                      </Button>
+                    </fetcher.Form>
                     <span className="h-8 w-8 flex justify-center items-center border border-border rounded-md p-2">
                       {item.quantity}
                     </span>
-                    <Button
-                      onClick={() =>
-                        updateCartItem(item.productId, item.quantity + 1)
-                      }
-                      variant="outline"
-                      size="sm-icon"
-                    >
-                      <Plus />
-                    </Button>
+                    <fetcher.Form method="post" action="/cart/update-item">
+                      <input
+                        type="hidden"
+                        name="productId"
+                        value={item.productId}
+                      />
+                      <input
+                        type="hidden"
+                        name="quantity"
+                        value={item.quantity + 1}
+                      />
+                      <Button type="submit" variant="outline" size="sm-icon">
+                        <Plus />
+                      </Button>
+                    </fetcher.Form>
                   </div>
                 </div>
               </div>

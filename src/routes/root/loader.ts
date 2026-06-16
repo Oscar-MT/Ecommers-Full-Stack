@@ -1,6 +1,24 @@
-import * as authService from "@/services/auth.service";
+import * as authService from "@/services/auth.service.server";
+import * as cartService from "@/services/cart.service.server";
+import { getSession } from "@/sessions.server";
 
-export async function loader() {
-  const user = await authService.getCurrentUser();
-  return { user };
+import { Route } from "./+types";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await getSession(request.headers.get("Cookie"));
+
+  const userId = session.get("userId");
+  const cartId = session.get("cartId");
+
+  let user = null;
+  if (userId) {
+    user = await authService.getCurrentUser(userId);
+  }
+
+  let cart = null;
+  if (userId || cartId) {
+    cart = await cartService.getOrCreateCart({ userId, cartId });
+  }
+
+  return { user, cart };
 }

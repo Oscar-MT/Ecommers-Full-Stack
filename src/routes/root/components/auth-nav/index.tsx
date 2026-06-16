@@ -5,7 +5,7 @@ import { Button, Container } from "@/components/ui";
 import { loader as rootLoader } from "../../loader";
 
 export default function AuthNav() {
-  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
+  const { user } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   return (
     <div className="bg-black text-white text-sm font-medium">
@@ -14,7 +14,9 @@ export default function AuthNav() {
           <ul className="flex items-center gap-4">
             {user ? (
               <>
-                <li>Bienvenido {user.email}</li>
+                <li>
+                  <Link to="/profile/update">Bienvenido {user.email}</Link>
+                </li>
                 <li>
                   <Form method="post" action="/logout">
                     <Button variant="ghost" className="text-white">

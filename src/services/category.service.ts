@@ -1,26 +1,26 @@
-import { API_URL } from "@/constants";
+import { prisma } from "@/db/prisma.server";
 import { Category } from "@/models/category.model";
 
 /**
  * Fetches all categories from the backend API.
  * @returns A promise that resolves to an array of categories.
  */
-export async function getAllCategories(): Promise<Category[]> {
-  const response = await fetch(`${API_URL}/api/categories`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-  });
 
-  if (!response.ok) {
+export async function getAllCategories(): Promise<Category[]> {
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: { id: "asc" },
+    });
+
+    console.log("[category.service] Categories loaded with Prisma", {
+      count: categories.length,
+    });
+
+    return categories;
+  } catch (error) {
+    console.error("[category.service] Error loading categories", error);
     throw new Error("Error al obtener las categorías");
   }
-
-  const { data: categories }: { data: Category[] } = await response.json();
-
-  return categories || [];
 }
 
 /**
@@ -31,9 +31,22 @@ export async function getAllCategories(): Promise<Category[]> {
 export async function getCategoryBySlug(
   slug: string
 ): Promise<Category | null> {
-  const categories = await getAllCategories();
+  try {
+    const category = await prisma.category.findUnique({
+      where: { slug },
+    });
 
-  const category = categories.find((cat) => cat.slug === slug);
+    console.log("[category.service] Category loaded with Prisma", {
+      slug,
+      found: Boolean(category),
+    });
 
-  return category || null;
+    return category;
+  } catch (error) {
+    console.error("[category.service] Error loading category by slug", {
+      slug,
+      error,
+    });
+    throw new Error("Error al obtener la categoría");
+  }
 }

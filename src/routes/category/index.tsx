@@ -1,19 +1,21 @@
-import { useLoaderData, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { Container } from "@/components/ui";
 import { type Category } from "@/models/category.model";
 
+import { Route } from "./+types";
 import { PriceFilter } from "./components/price-filter";
 import { ProductCard } from "./components/product-card";
-import { loader as categoryLoader } from "./loader";
 
-export default function Category() {
+export { loader } from "./loader";
+
+export default function Category({ loaderData }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
 
-  const { category, products } = useLoaderData<typeof categoryLoader>();
+  const { category, products } = loaderData;
 
   const handlePriceChange = (min: string, max: string) => {
     const params = new URLSearchParams(searchParams);

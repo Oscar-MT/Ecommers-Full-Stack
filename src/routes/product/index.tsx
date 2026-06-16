@@ -1,25 +1,19 @@
-import { useEffect } from "react";
-import { useLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
 import { useFetcher } from "react-router";
 
 import { Button, Container, Separator } from "@/components/ui";
-import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
 import { type Product } from "@/models/product.model";
 
-import { loader as productLoader } from "./loader";
+import { Route } from "./+types";
+import { loader as rootLoader } from "../root/loader";
 
-export default function Product() {
-  const { cart, setCart } = useCart();
+export { loader } from "./loader";
+
+export default function Product({ loaderData }: Route.ComponentProps) {
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
+  const { product } = loaderData;
   const fetcher = useFetcher();
-
-  const { product } = useLoaderData<typeof productLoader>();
-
-  useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data?.cart) {
-      setCart(fetcher.data.cart);
-    }
-  }, [fetcher.data, setCart, fetcher.state]);
 
   const cartItem = cart?.items.find((item) => item.productId === product.id);
   const newQuantity = (cartItem?.quantity ?? 0) + 1;

@@ -6,7 +6,19 @@ import importPlugin from "eslint-plugin-import";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  {
+    ignores: [
+      "dist",
+      ".react-router",
+      "vite.config.ts",
+      "react-router.config.ts",
+      "tailwind.config.ts",
+      "prisma.config.ts",
+      "playwright.config.ts",
+      "prisma/seed.ts",
+      "vitest.config.ts",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -23,7 +35,25 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true },
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            "loader",
+            "action",
+            "clientLoader",
+            "clientAction",
+            "meta",
+            "links",
+            "headers",
+            "handle",
+            "HydrateFallback",
+            "ErrorBoundary",
+          ],
+        },
+      ],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       "import/order": [
         "error",

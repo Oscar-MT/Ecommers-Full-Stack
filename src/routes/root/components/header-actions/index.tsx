@@ -1,11 +1,12 @@
 import { ShoppingCart } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useRouteLoaderData } from "react-router";
 
 import { Button } from "@/components/ui";
-import { useCart } from "@/contexts/cart.context";
+
+import { loader as rootLoader } from "../../loader";
 
 export default function HeaderActions() {
-  const { cart } = useCart();
+  const { cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   const totalItems = cart ? cart.totals.itemCount : 0;
 

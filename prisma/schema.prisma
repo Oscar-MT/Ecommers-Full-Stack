@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int      @map("cart_id")
+  productId Int      @map("product_id")
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_cart")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_items_product")
+
+  @@unique([cartId, productId], map: "unique_cart_product")
+  @@map("cart_items")
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int?       @map("user_id")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items     CartItem[]
+  user      User?      @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "fk_carts_user")
+
+  @@map("carts")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  imgSrc      String    @map("img_src")
+  alt         String
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  products    Product[]
+
+  @@map("categories")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  productId Int      @map("product_id")
+  title     String
+  imgSrc    String?  @map("img_src")
+  quantity  Int
+  price     Int
+  lineTotal Int      @map("line_total")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([orderId, productId], map: "order_items_order_id_product_id_key")
+  @@map("order_items")
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  userId       Int?        @map("user_id")
+  email        String
+  shippingInfo Json        @map("shipping_info")
+  status       String      @default("pending") @db.VarChar(50)
+  total        Int
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items        OrderItem[]
+  user         User?       @relation(fields: [userId], references: [id], onUpdate: NoAction)
+
+  @@map("orders")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Product {
+  id          Int         @id @default(autoincrement())
+  title       String
+  imgSrc      String      @map("img_src")
+  price       Int
+  description String
+  categoryId  Int         @map("category_id")
+  features    Json?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+  category    Category    @relation(fields: [categoryId], references: [id], onUpdate: NoAction)
+
+  @@map("products")
+}
+
+model SchemaMigration {
+  version String @id @db.VarChar
+
+  @@map("schema_migrations")
+}
+
+model Session {
+  sid    String   @id
+  sess   Json
+  expire DateTime @db.Timestamptz(6)
+
+  @@index([expire], map: "idx_session_expire")
+  @@map("sessions")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  carts     Cart[]
+  orders    Order[]
+
+  @@map("users")
+}

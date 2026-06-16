@@ -17,8 +17,8 @@ export interface Order {
   details: ShippingInfo;
   status: "pending" | "shipped" | "delivered" | "cancelled";
   total: number;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface CheckoutFormData extends ShippingInfo {

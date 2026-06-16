@@ -14,6 +14,6 @@ export interface Cart {
     itemCount: number;
     grandTotal: number;
   };
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

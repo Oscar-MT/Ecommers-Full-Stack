@@ -1,8 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useNavigate, useRouteLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
+import { useSubmit } from "react-router";
 import * as z from "zod";
+
+export { action } from "./check-action";
 
 import {
   Button,
@@ -12,10 +15,9 @@ import {
   Separator,
   SelectField,
 } from "@/components/ui";
-import { useCart } from "@/contexts/cart.context";
 import { formatPrice } from "@/lib/utils";
-import { createOrder } from "@/services/order.service";
 
+import { Route } from "./+types";
 import { loader as rootLoader } from "../root/loader";
 
 const countryOptions = [
@@ -42,7 +44,7 @@ const countryOptions = [
   { value: "VE", label: "Venezuela" },
 ];
 
-const CheckoutSchema = z.object({
+export const CheckoutSchema = z.object({
   email: z
     .string()
     .min(1, "El correo electrónico es requerido")
@@ -71,57 +73,28 @@ const CheckoutSchema = z.object({
     .length(12, "Número de teléfono invalido"),
 });
 
-type CheckoutFormData = z.infer<typeof CheckoutSchema>;
+export type CheckoutFormData = z.infer<typeof CheckoutSchema>;
 
-export default function Checkout() {
-  const { cart, clearCart } = useCart();
-  const { user } = useRouteLoaderData<typeof rootLoader>("root")!;
-  const navigate = useNavigate();
+export default function Checkout({ actionData }: Route.ComponentProps) {
+  const submit = useSubmit();
+
+  const { user, cart } = useRouteLoaderData<typeof rootLoader>("root-node")!;
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting, isValid },
-    setError,
-    reset,
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(CheckoutSchema),
     mode: "onTouched",
   });
 
   if (!cart || !cart.items.length) {
-    navigate("/");
     return null;
   }
 
   async function onSubmit(data: CheckoutFormData) {
-    if (!cart) return;
-    try {
-      const formData = new FormData();
-      for (const [key, value] of Object.entries(data)) {
-        formData.append(key, value);
-      }
-      const order = await createOrder(formData);
-      navigate(`/order-confirmation/${order.id}`);
-      clearCart();
-    } catch (error) {
-      reset({
-        email: "",
-        firstName: "",
-        lastName: "",
-        company: "",
-        address: "",
-        city: "",
-        country: "",
-        state: "",
-        postalCode: "",
-        phone: "",
-      });
-      setError("root", {
-        message:
-          error instanceof Error ? error.message : "Failed to create order",
-      });
-    }
+    submit(data, { method: "post" });
   }
 
   return (
@@ -259,9 +232,9 @@ export default function Checkout() {
             >
               {isSubmitting ? "Procesando..." : "Confirmar Orden"}
             </Button>
-            {errors.root && (
+            {actionData?.error && (
               <p className="mt-2 text-center text-sm leading-5 text-error">
-                {errors.root.message}
+                {actionData.error}
               </p>
             )}
           </form>
