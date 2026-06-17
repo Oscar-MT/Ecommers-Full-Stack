@@ -88,3 +88,62 @@ export async function searchProductsByText(
     throw new Error("Error al buscar productos");
   }
 }
+
+export interface ChatProductContext {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  category: string;
+}
+
+export async function getAllProductsForChat(): Promise<ChatProductContext[]> {
+  try {
+    const products = await prisma.product.findMany({
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        price: true,
+        category: {
+          select: {
+            title: true,
+          },
+        },
+      },
+      orderBy: { id: "asc" },
+    });
+
+    return products.map((p) => ({
+      id: p.id,
+      title: p.title,
+      description: p.description,
+      price: p.price,
+      category: p.category.title,
+    }));
+  } catch (error) {
+    console.log("Error al obtener todos los productos para el chat", error);
+    return [];
+  }
+}
+
+export async function getProductsByIds(ids: number[]): Promise<Product[]> {
+  try {
+    if (ids.length === 0) return [];
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: ids },
+      },
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        imgSrc: true,
+      },
+    });
+    return products as Product[];
+  } catch (error) {
+    console.log("Error al obtener productos por IDs", error);
+    return [];
+  }
+}

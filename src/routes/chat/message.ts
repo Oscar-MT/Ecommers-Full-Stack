@@ -1,10 +1,15 @@
 import { z } from "zod";
 
+import { Product } from "@/models/product.model";
 import { generateChatReply } from "@/services/chat.service.server";
-import { searchProductsByText } from "@/services/product.service";
+import {
+  getAllProductsForChat,
+  getProductsByIds,
+} from "@/services/product.service";
 
 const ChatMessageSchema = z.object({
   message: z.string().trim().min(2).max(500),
+  history: z.string().optional(),
 });
 
 export async function action({ request }: { request: Request }) {
@@ -12,6 +17,9 @@ export async function action({ request }: { request: Request }) {
 
   const parsedData = ChatMessageSchema.safeParse({
     message: String(formData.get("message") || ""),
+    history: formData.get("history")
+      ? String(formData.get("history"))
+      : undefined,
   });
 
   if (!parsedData.success) {
@@ -26,26 +34,40 @@ export async function action({ request }: { request: Request }) {
   }
 
   try {
-    const products = await searchProductsByText(parsedData.data.message, 5);
-
-    if (!products.length) {
-      return Response.json({
-        success: true,
-        reply:
-          "No encontré coincidencias por ahora. Prueba con otra palabra como 'polo', 'taza' o 'sticker'.",
-        products: [],
-      });
+    let parsedHistory = [];
+    if (parsedData.data.history) {
+      try {
+        parsedHistory = JSON.parse(parsedData.data.history);
+      } catch (e) {
+        console.error("Error al parsear el historial del chat", e);
+      }
     }
+
+    const allProducts = await getAllProductsForChat();
 
     const reply = await generateChatReply({
       userMessage: parsedData.data.message,
-      products,
+      products: allProducts,
+      history: parsedHistory,
     });
 
-    const productsWithLinks = products.map((product) => ({
+    // Extraer IDs de productos de los enlaces en formato /products/ID
+    const linkRegex = /\/products\/(\d+)/g;
+    const matches = [...reply.matchAll(linkRegex)];
+    const productIds = Array.from(
+      new Set(matches.map((match) => parseInt(match[1], 10)))
+    ).filter((id) => !isNaN(id));
+
+    let recommendedProducts: Product[] = [];
+    if (productIds.length > 0) {
+      recommendedProducts = await getProductsByIds(productIds);
+    }
+
+    const productsWithLinks = recommendedProducts.map((product) => ({
       id: product.id,
       title: product.title,
       price: product.price,
+      imgSrc: product.imgSrc,
       link: `/products/${product.id}`,
     }));
 
@@ -60,7 +82,8 @@ export async function action({ request }: { request: Request }) {
     return Response.json(
       {
         success: false,
-        reply: "No pude procesar tu consulta en este momento. Intenta nuevamente.",
+        reply:
+          "No pude procesar tu consulta en este momento. Intenta nuevamente.",
         products: [],
       },
       { status: 500 }
