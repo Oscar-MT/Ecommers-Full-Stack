@@ -8,7 +8,7 @@ const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl || !databaseUrl.includes("_test")) {
   throw new Error(
-    "Refusing to reset database because DATABASE_URL is not a test database.",
+    "Refusing to reset database because DATABASE_URL is not a test database."
   );
 }
 
