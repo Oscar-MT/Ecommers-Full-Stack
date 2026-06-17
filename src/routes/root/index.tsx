@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Outlet, ScrollRestoration } from "react-router";
 
 import { Button, Container, Input, Section, Separator } from "@/components/ui";
+import ChatWidget from "@/routes/chat/index";
 
 import AuthNav from "./components/auth-nav";
 import HeaderMain from "./components/header-main";
@@ -36,6 +37,7 @@ export default function Root() {
       <main>
         <Outlet />
       </main>
+      <ChatWidget />
       <footer className="border-t border-border">
         <Container>
           <Section className="flex flex-col gap-8 lg:flex-row">

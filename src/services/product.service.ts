@@ -1,6 +1,16 @@
 import { prisma } from "@/db/prisma.server";
 import { Product } from "@/models/product.model";
 
+export interface ChatProductMatch {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  category: {
+    title: string;
+  };
+}
+
 export async function getProductsByCategoryId(
   categoryId: number
 ): Promise<Product[]> {
@@ -31,5 +41,50 @@ export async function getProductById(id: number): Promise<Product | null> {
   } catch (error) {
     console.log("Error al obtener el producto por ID", error);
     throw new Error("Error al obtener el producto");
+  }
+}
+
+export async function searchProductsByText(
+  query: string,
+  limit = 5
+): Promise<ChatProductMatch[]> {
+  try {
+    const sanitizedQuery = query.trim();
+
+    if (!sanitizedQuery) {
+      return [];
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        OR: [
+          { title: { contains: sanitizedQuery, mode: "insensitive" } },
+          { description: { contains: sanitizedQuery, mode: "insensitive" } },
+          {
+            category: {
+              title: { contains: sanitizedQuery, mode: "insensitive" },
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        price: true,
+        category: {
+          select: {
+            title: true,
+          },
+        },
+      },
+      take: limit,
+      orderBy: { id: "asc" },
+    });
+
+    return products as ChatProductMatch[];
+  } catch (error) {
+    console.log("Error al buscar productos por texto", error);
+    throw new Error("Error al buscar productos");
   }
 }

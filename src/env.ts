@@ -8,6 +8,8 @@ interface Env {
   SESSION_NAME: string;
   SESSION_MAX_AGE_HOURS: number;
   NODE_ENV: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL: string;
 }
 
 const env: Env = {
@@ -17,6 +19,8 @@ const env: Env = {
   SESSION_NAME: process.env["SESSION_NAME"] || "sessionId",
   SESSION_MAX_AGE_HOURS: Number(process.env["SESSION_MAX_AGE_HOURS"]) || 24,
   NODE_ENV: process.env["NODE_ENV"] || "development",
+  GEMINI_API_KEY: process.env["GEMINI_API_KEY"],
+  GEMINI_MODEL: process.env["GEMINI_MODEL"] || "gemini-3.5-flash",
 };
 
 // Validate environment variables that do not have a default value

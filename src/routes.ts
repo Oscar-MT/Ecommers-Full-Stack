@@ -34,6 +34,10 @@ export default [
         file: "./routes/cart/clear-cart.ts",
       },
       {
+        path: "/chat/message",
+        file: "./routes/chat/message.ts",
+      },
+      {
         path: "/checkout",
         file: "./routes/checkout/index.tsx",
       },
