@@ -150,3 +150,4 @@ Actualmente la aplicación usa **React Router en modo server-side** y accede a P
 
 Este proyecto es un template educativo para Codeable.  
 Licencia: MIT.
+# Ecommers-Full-Stack
